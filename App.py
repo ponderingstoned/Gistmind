@@ -96,7 +96,7 @@ def update_adhd_gist(client, current_mem, user_input_content, ai_reply):
     Review the user's latest message (attached) and return ONLY valid JSON with keys "core_facts", "action_items", and "current_focus".
     """
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=[prompt, user_input_content],
     )
     try:
@@ -148,7 +148,7 @@ if new_audio or text_val:
     with st.chat_message("assistant"):
         with st.spinner("Filtering the noise..."):
             response = client.models.generate_content(
-                model="gemini-2.5-flash",
+                model="gemini-3.5-flash-lite",
                 contents=[system_prompt, user_payload]
             )
             reply = response.text
