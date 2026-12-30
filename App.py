@@ -4,10 +4,8 @@ import json
 from google import genai
 from google.genai import types
 
-# Mobile-friendly page setup
 st.set_page_config(page_title="GistMind - ADHD AI Memory", page_icon="🧠", layout="centered")
 
-# Custom CSS to polish spacing and hide extra Streamlit clutter
 st.markdown("""
     <style>
     .block-container { padding-top: 2rem; padding-bottom: 5rem; }
@@ -19,7 +17,6 @@ st.markdown("""
 st.subheader("🧠 GistMind")
 st.caption("Speak or type your scattered thoughts. I'll filter out the noise and save what matters.")
 
-# Initialize session memory
 if "memory" not in st.session_state:
     st.session_state.memory = {
         "core_facts": [],
@@ -30,8 +27,9 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 if "last_audio_id" not in st.session_state:
     st.session_state.last_audio_id = None
+if "feed_squirrel" not in st.session_state:
+    st.session_state.feed_squirrel = False
 
-# Load API key from Streamlit Secrets first, fallback to sidebar input
 api_key = None
 try:
     if "GEMINI_API_KEY" in st.secrets:
@@ -49,6 +47,7 @@ with st.sidebar:
         st.session_state.memory = {"core_facts": [], "action_items": [], "current_focus": "Fresh start."}
         st.session_state.messages = []
         st.session_state.last_audio_id = None
+        st.session_state.feed_squirrel = False
         st.rerun()
 
 # --- ON-SCREEN LIVE BRAIN VAULT ---
@@ -57,19 +56,19 @@ with st.expander(f"📌 Live Brain Vault ({task_count} active tasks)", expanded=
     st.markdown("**🎯 Current Focus**")
     st.info(st.session_state.memory["current_focus"])
     
-    st.markdown("**✅ Action Items (Tap to complete)**")
+    st.markdown("**✅ Action Items (Tap to complete & feed squirrel!)**")
     if st.session_state.memory["action_items"]:
         completed_indices = []
         for idx, item in enumerate(st.session_state.memory["action_items"]):
             if st.checkbox(item, key=f"task_{idx}_{item}"):
                 completed_indices.append(idx)
-        # Remove checked items immediately
         if completed_indices:
             st.session_state.memory["action_items"] = [
                 item for i, item in enumerate(st.session_state.memory["action_items"])
                 if i not in completed_indices
             ]
-            st.toast("Task completed! 🎉")
+            st.session_state.feed_squirrel = True
+            st.toast("Task done! Feeding the squirrel! 🌰🎉")
             st.rerun()
     else:
         st.caption("No tasks extracted yet.")
@@ -81,13 +80,16 @@ with st.expander(f"📌 Live Brain Vault ({task_count} active tasks)", expanded=
     else:
         st.caption("No core facts saved yet.")
 
-    # --- ZERO-LAG SQUIRREL FIDGET TOY ---
-    components.html("""
-    <div id="fidget-box" onclick="tapSquirrel()" style="
+    # --- DIGGING & FEASTING SQUIRREL FIDGET ---
+    should_feed = "true" if st.session_state.feed_squirrel else "false"
+    st.session_state.feed_squirrel = False
+
+    components.html(f"""
+    <div id="fidget-box" onclick="digForNuts()" style="
         background: #0F172A;
         border: 1px solid #334155;
         border-radius: 12px;
-        padding: 10px 14px;
+        padding: 12px 14px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -95,49 +97,126 @@ with st.expander(f"📌 Live Brain Vault ({task_count} active tasks)", expanded=
         user-select: none;
         -webkit-tap-highlight-color: transparent;
         font-family: sans-serif;
-        margin-top: 4px;
+        margin-top: 6px;
+        position: relative;
+        overflow: hidden;
     ">
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <span id="squirrel" style="font-size: 30px; display: inline-block; transition: transform 0.12s ease;">🐿️</span>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="position: relative; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+                <span id="squirrel" style="font-size: 30px; display: inline-block; transition: transform 0.1s ease;">🐿️</span>
+                <span id="fx" style="position: absolute; top: -6px; right: -6px; font-size: 14px; opacity: 0; transition: all 0.25s ease;">💨</span>
+            </div>
             <div>
-                <div id="msg" style="color: #F8FAFC; font-size: 13px; font-weight: 600;">Tap me while you think!</div>
-                <div style="color: #94A3B8; font-size: 11px;">ADHD Fidget Buddy</div>
+                <div id="msg" style="color: #F8FAFC; font-size: 13px; font-weight: 600;">Tap me to dig for acorns!</div>
+                <div id="sub" style="color: #94A3B8; font-size: 11px;">Complete a task to feed the stockpile</div>
             </div>
         </div>
-        <div style="background: #1E293B; color: #4ADE80; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold;">
+        <div id="badge" style="background: #1E293B; color: #4ADE80; padding: 5px 11px; border-radius: 20px; font-size: 13px; font-weight: bold; transition: transform 0.15s ease;">
             🌰 <span id="count">0</span>
         </div>
     </div>
 
     <script>
-        let taps = 0;
+        const feedNow = {should_feed};
+        let nuts = parseInt(localStorage.getItem("gistmind_nuts") || "0");
         let flip = 1;
-        const quips = [
-            "Ooh, shiny focus! ✨",
-            "Breathe in, breathe out 🌿",
-            "Collecting acorns... 🌰",
-            "You're doing great! 💪",
-            "Brain zoomies! 💨",
-            "Pick just ONE tiny step 🎯",
-            "Squirrel energy channeled! ⚡"
-        ];
-        function tapSquirrel() {
-            taps++;
+        let isEating = false;
+
+        const sq = document.getElementById("squirrel");
+        const fx = document.getElementById("fx");
+        const cnt = document.getElementById("count");
+        const msg = document.getElementById("msg");
+        const sub = document.getElementById("sub");
+        const badge = document.getElementById("badge");
+
+        cnt.innerText = nuts;
+
+        function showFx(emoji) {{
+            fx.innerText = emoji;
+            fx.style.opacity = "1";
+            fx.style.transform = "translateY(-8px)";
+            setTimeout(() => {{
+                fx.style.opacity = "0";
+                fx.style.transform = "translateY(0px)";
+            }}, 260);
+        }}
+
+        function digForNuts() {{
+            if (isEating) return;
             flip *= -1;
-            const sq = document.getElementById("squirrel");
-            const cnt = document.getElementById("count");
-            const msg = document.getElementById("msg");
-            cnt.innerText = taps;
-            sq.style.transform = `translateY(-8px) scaleX(${flip}) rotate(${flip * 12}deg)`;
-            setTimeout(() => {
-                sq.style.transform = `translateY(0px) scaleX(${flip}) rotate(0deg)`;
-            }, 130);
-            if (taps % 5 === 0) {
-                msg.innerText = quips[Math.floor(Math.random() * quips.length)];
-            }
-        }
+            const luckyFind = Math.random() < 0.25;
+            const found = luckyFind ? 3 : 1;
+            nuts += found;
+            localStorage.setItem("gistmind_nuts", nuts);
+            cnt.innerText = nuts;
+
+            sq.style.transform = `translateY(4px) scaleX(${{flip}}) rotate(${{flip * 35}}deg)`;
+            badge.style.transform = "scale(1.15)";
+            showFx(luckyFind ? "✨🌰" : "💨");
+
+            if (luckyFind) {{
+                msg.innerText = "Jackpot! Found a hidden stash! (+3)";
+            }} else {{
+                const digLines = [
+                    "Dig, dig, dig... found one! 🌰",
+                    "Sniffing through the leaves... 🍂",
+                    "Adding to the winter stash! 🐾",
+                    "Scratching the dirt... got it! 💨"
+                ];
+                msg.innerText = digLines[Math.floor(Math.random() * digLines.length)];
+            }}
+
+            setTimeout(() => {{
+                sq.style.transform = `translateY(0px) scaleX(${{flip}}) rotate(0deg)`;
+                badge.style.transform = "scale(1)";
+            }}, 140);
+        }}
+
+        function eatStockpile() {{
+            isEating = true;
+            if (nuts <= 0) {{
+                msg.innerText = "Task crushed! Munching a victory nut! 🎉";
+                sub.innerText = "Tap to dig up more acorns";
+                showFx("😋");
+                sq.style.transform = "scale(1.25)";
+                setTimeout(() => {{
+                    sq.style.transform = "scale(1)";
+                    isEating = false;
+                }}, 600);
+                return;
+            }}
+
+            msg.innerText = "Nom nom nom! Eating the stockpile! 😋";
+            sub.innerText = "Task reward unlocked!";
+            badge.style.color = "#FACC15";
+
+            const chewInterval = setInterval(() => {{
+                if (nuts > 0) {{
+                    const bite = nuts > 15 ? Math.ceil(nuts / 8) : 1;
+                    nuts = Math.max(0, nuts - bite);
+                    localStorage.setItem("gistmind_nuts", nuts);
+                    cnt.innerText = nuts;
+                    flip *= -1;
+                    sq.style.transform = `translateY(-5px) scale(1.2) scaleX(${{flip}})`;
+                    showFx("💖");
+                    setTimeout(() => {{
+                        sq.style.transform = `translateY(0px) scale(1) scaleX(${{flip}})`;
+                    }}, 110);
+                }} else {{
+                    clearInterval(chewInterval);
+                    badge.style.color = "#4ADE80";
+                    msg.innerText = "Belly full! Ready for the next task! 💪";
+                    sub.innerText = "Tap me to dig for more acorns";
+                    isEating = false;
+                }}
+            }}, 220);
+        }}
+
+        if (feedNow) {{
+            eatStockpile();
+        }}
     </script>
-    """, height=76)
+    """, height=82)
 
 def update_adhd_gist(client, current_mem, user_input_content, ai_reply):
     prompt = f"""
@@ -158,62 +237,10 @@ def update_adhd_gist(client, current_mem, user_input_content, ai_reply):
         contents=[prompt, user_input_content],
     )
     try:
-        cleaned = response.text.strip().removeprefix("```json").removesuffix("```").strip()
+        cleaned = response.text.strip()
+        if cleaned.startswith("```"):
+            cleaned = cleaned.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
         return json.loads(cleaned)
     except Exception:
         return current_mem
 
-# Display recent chat history (last 4 messages to keep mobile screen clean)
-for msg in st.session_state.messages[-4:]:
-    with st.chat_message(msg["role"]):
-        st.markdown(msg["content"])
-
-# Input area: Voice OR Text
-audio_val = st.audio_input("🎙️ Tap to ramble out loud")
-text_val = st.chat_input("Or type your thoughts here...")
-
-new_audio = audio_val is not None and audio_val.file_id != st.session_state.last_audio_id
-
-if new_audio or text_val:
-    if not api_key:
-        st.error("Please add your Gemini API Key in the sidebar (tap >> top-left) or Streamlit Secrets.")
-        st.stop()
-        
-    client = genai.Client(api_key=api_key)
-    
-    system_prompt = f"""
-    You are a calm, structured AI assistant designed for people with ADHD and context overload.
-    - Briefly confirm what you caught from their message without repeating fluff.
-    - Keep answers clear, scannable, and under 3 short bullet points.
-    - Gently keep the user grounded in their Current Focus.
-    - Rely ONLY on this compressed memory vault for past context:
-    {json.dumps(st.session_state.memory)}
-    """
-
-    if new_audio:
-        st.session_state.last_audio_id = audio_val.file_id
-        audio_bytes = audio_val.read()
-        user_payload = types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
-        display_msg = "🎙️ *(Voice Brain-Dump)*"
-    else:
-        user_payload = text_val
-        display_msg = text_val
-
-    st.session_state.messages.append({"role": "user", "content": display_msg})
-    with st.chat_message("user"):
-        st.markdown(display_msg)
-
-    with st.chat_message("assistant"):
-        with st.spinner("Filtering the noise..."):
-            response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
-                contents=[system_prompt, user_payload]
-            )
-            reply = response.text
-            st.markdown(reply)
-            
-    st.session_state.messages.append({"role": "assistant", "content": reply})
-    
-    # Update memory in background and refresh Brain Vault
-    st.session_state.memory = update_adhd_gist(client, st.session_state.memory, user_payload, reply)
-    st.rerun()
