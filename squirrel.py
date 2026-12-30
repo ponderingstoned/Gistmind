@@ -5,17 +5,17 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
     mem_str = json.dumps(memory).replace('"', '&quot;')
     rep_str = (last_reply or "Tap the mic or type below to brain-dump!").replace('"', '&quot;').replace('\n', '<br>')
     components.html(f"""
-    <div id="box" style="width:100%;height:76vh;min-height:520px;background:linear-gradient(180deg,#09111E 0%,#102238 62%,#132A20 82%,#0B2218 100%);border-radius:16px;border:1px solid #22C55E44;position:relative;overflow:hidden;font-family:sans-serif;user-select:none;">
+    <div id="box" style="width:100vw;height:100vh;background:linear-gradient(180deg,#09111E 0%,#102238 56%,#132A20 76%,#0B2218 100%);position:fixed;inset:0;overflow:hidden;font-family:sans-serif;user-select:none;">
         <!-- Top HUD -->
-        <div style="position:relative;z-index:20;padding:10px 12px 0 12px;display:flex;justify-content:space-between;align-items:center;">
-            <span id="lbl" style="color:#F8FAFC;font-size:11.5px;font-weight:600;background:rgba(15,23,42,0.78);padding:4px 10px;border-radius:12px;">🐿️ Tap squirrel to forage!</span>
+        <div style="position:relative;z-index:20;padding:12px 14px 0 14px;display:flex;justify-content:space-between;align-items:center;">
+            <span id="lbl" style="color:#F8FAFC;font-size:11.5px;font-weight:600;background:rgba(15,23,42,0.75);padding:4px 10px;border-radius:12px;">🐿️ Tap squirrel to forage!</span>
             <span id="cnt" style="color:#4ADE80;font-size:11.5px;font-weight:bold;background:rgba(15,23,42,0.85);padding:4px 10px;border-radius:12px;">Tree: 0/10 | Ground: 0</span>
         </div>
 
         <!-- Floating Translucent Brain Vault -->
-        <div style="position:relative;z-index:20;margin:10px 12px;background:rgba(15,23,42,0.62);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:10px 12px;color:#F8FAFC;">
+        <div style="position:relative;z-index:20;margin:10px 12px;background:rgba(15,23,42,0.58);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:10px 12px;color:#F8FAFC;">
             <div style="font-size:11px;color:#94A3B8;font-weight:700;">🎯 CURRENT FOCUS</div>
-            <div id="f-box" style="font-size:13px;background:rgba(30,41,59,0.7);padding:6px 10px;border-radius:8px;margin:4px 0 8px 0;"></div>
+            <div id="f-box" style="font-size:13px;background:rgba(30,41,59,0.68);padding:6px 10px;border-radius:8px;margin:4px 0 8px 0;"></div>
             <div style="font-size:11px;color:#94A3B8;font-weight:700;">✅ ACTION ITEMS (Tap to feed squirrel)</div>
             <div id="t-box" style="margin:4px 0 8px 0;font-size:13px;"></div>
             <div style="font-size:11px;color:#94A3B8;font-weight:700;">🧱 CORE FACTS</div>
@@ -23,13 +23,13 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
         </div>
 
         <!-- Floating AI Reply -->
-        <div style="position:relative;z-index:20;margin:0 12px;background:rgba(30,41,59,0.68);backdrop-filter:blur(4px);border:1px solid rgba(74,222,128,0.25);border-radius:12px;padding:8px 12px;font-size:12.5px;color:#E2E8F0;max-height:90px;overflow-y:auto;">{rep_str}</div>
+        <div style="position:relative;z-index:20;margin:0 12px;background:rgba(30,41,59,0.62);backdrop-filter:blur(4px);border:1px solid rgba(74,222,128,0.25);border-radius:12px;padding:8px 12px;font-size:12.5px;color:#E2E8F0;max-height:85px;overflow-y:auto;">{rep_str}</div>
 
         <!-- Full-Width Grass Meadow -->
-        <div style="position:absolute;bottom:0;left:0;right:0;height:125px;background:linear-gradient(180deg,#15803D 0%,#0B2218 100%);border-top:2px solid #22C55E66;z-index:2;pointer-events:none;"></div>
+        <div style="position:absolute;bottom:0;left:0;right:0;height:210px;background:linear-gradient(180deg,#15803D 0%,#0B2218 100%);border-top:2px solid #22C55E66;z-index:2;pointer-events:none;"></div>
 
         <!-- Big Hollow Oak Tree -->
-        <div style="position:absolute;right:6px;bottom:42px;width:135px;height:190px;z-index:3;pointer-events:none;">
+        <div style="position:absolute;right:6px;bottom:145px;width:135px;height:190px;z-index:3;pointer-events:none;">
             <svg viewBox="0 0 80 110" width="135" height="190">
                 <circle cx="40" cy="30" r="28" fill="#15803D"/>
                 <circle cx="22" cy="36" r="18" fill="#166534"/>
@@ -41,11 +41,11 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
         </div>
 
         <!-- Ground Pile & FX -->
-        <div id="pile" style="position:absolute;right:126px;bottom:40px;width:160px;height:40px;pointer-events:none;z-index:4;"></div>
-        <div id="fx" style="position:absolute;bottom:92px;left:45px;font-size:18px;opacity:0;pointer-events:none;z-index:12;transition:all 0.25s ease;">💨</div>
+        <div id="pile" style="position:absolute;right:126px;bottom:145px;width:160px;height:40px;pointer-events:none;z-index:4;"></div>
+        <div id="fx" style="position:absolute;bottom:195px;left:45px;font-size:18px;opacity:0;pointer-events:none;z-index:12;transition:all 0.25s ease;">💨</div>
 
         <!-- Free-Roaming Squirrel -->
-        <div id="sq" style="position:absolute;bottom:38px;left:24px;width:62px;height:54px;cursor:pointer;z-index:10;-webkit-tap-highlight-color:transparent;transition:left 0.5s cubic-bezier(0.34,1.56,0.64,1),bottom 0.5s ease,transform 0.15s ease;">
+        <div id="sq" style="position:absolute;bottom:145px;left:24px;width:62px;height:54px;cursor:pointer;z-index:10;-webkit-tap-highlight-color:transparent;transition:left 0.5s cubic-bezier(0.34,1.56,0.64,1),bottom 0.5s ease,transform 0.15s ease;">
             <svg id="sqsvg" viewBox="0 0 64 56" width="62" height="54" style="overflow:visible;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.6));">
                 <path d="M18,40 C2,38 0,14 16,10 C25,8 28,20 22,28 C28,24 30,36 20,42 Z" fill="#D97706"/>
                 <ellipse cx="32" cy="36" rx="11" ry="13" fill="#B45309"/>
@@ -101,7 +101,7 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             if (busy) return; busy = true;
             const w = box.clientWidth || 340;
             const treeX = w - 145;
-            sq.style.transform = 'scaleX(1)'; sq.style.bottom = '42px'; sq.style.left = treeX + 'px';
+            sq.style.transform = 'scaleX(1)'; sq.style.bottom = '145px'; sq.style.left = treeX + 'px';
             lbl.innerText = 'Task done! Feast time 😋';
             setTimeout(() => {{
                 if (nuts <= 0) {{ pop(treeX + 12, '🎉💖'); lbl.innerText = 'Victory dance!'; busy = false; return; }}
@@ -139,14 +139,14 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             const treeX = w - 145;
             const curX = parseFloat(sq.style.left) || 24;
             const targetX = Math.floor(Math.random() * Math.max(60, w - 175)) + 12;
-            const targetY = Math.floor(Math.random() * 62) + 12;
+            const targetY = Math.floor(Math.random() * 55) + 125;
             sq.style.transform = targetX < curX ? 'scaleX(-1)' : 'scaleX(1)';
             lbl.innerText = 'Scampering...'; sq.style.left = targetX + 'px'; sq.style.bottom = targetY + 'px';
             setTimeout(() => {{
                 lbl.innerText = 'Digging... 💨'; sqsvg.style.transform = 'translateY(5px) rotate(32deg)'; pop(targetX + 12, '💨');
                 setTimeout(() => {{
                     sqsvg.style.transform = 'none'; nut.style.display = 'block'; pop(targetX + 12, '✨🌰');
-                    lbl.innerText = 'Running to tree!'; sq.style.transform = 'scaleX(1)'; sq.style.left = treeX + 'px'; sq.style.bottom = '42px';
+                    lbl.innerText = 'Running to tree!'; sq.style.transform = 'scaleX(1)'; sq.style.left = treeX + 'px'; sq.style.bottom = '145px';
                     setTimeout(() => {{
                         nut.style.display = 'none'; nuts++; localStorage.setItem('gm_nuts', nuts); draw();
                         pop(treeX + 20, nuts > MAX_TREE ? '🌰⬇️' : '✨');
@@ -158,4 +158,4 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
         }};
         draw();
     " style="display:none;"/>
-    """, height=560)
+    """, height=760)
