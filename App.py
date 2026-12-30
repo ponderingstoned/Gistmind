@@ -9,7 +9,10 @@ st.set_page_config(page_title="GistMind - ADHD AI Memory", page_icon="🧠", lay
 
 st.markdown("""
     <style>
-    .block-container { padding: 0.4rem 0.6rem 5rem 0.6rem !important; max-width: 100% !important; }
+    .block-container { padding: 0 !important; max-width: 100% !important; }
+    iframe { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; border: none !important; z-index: 1 !important; }
+    [data-testid="stAudioInput"] { position: fixed !important; bottom: 68px !important; left: 10px !important; right: 10px !important; z-index: 50 !important; background: rgba(15,23,42,0.72) !important; backdrop-filter: blur(6px); border-radius: 12px !important; padding: 4px 8px !important; }
+    [data-testid="stBottom"], [data-testid="stBottom"] > div { background: transparent !important; z-index: 50 !important; }
     header[data-testid="stHeader"], #MainMenu, footer { visibility: hidden; height: 0; }
     </style>
 """, unsafe_allow_html=True)
