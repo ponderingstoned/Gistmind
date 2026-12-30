@@ -20,8 +20,8 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 100% {{ transform: translate(220px, 110px); opacity: 0; }}
             }}
             @keyframes starAura {{
-                0%, 100% {{ box-shadow: 0 0 0 rgba(253, 186, 116, 0); }}
-                50% {{ box-shadow: 0 0 34px rgba(253, 186, 116, 0.72), 0 0 18px rgba(125, 211, 252, 0.45); }}
+                0%, 100% {{ filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.55)); }}
+                50% {{ filter: drop-shadow(0 0 22px rgba(253, 186, 116, 0.85)) drop-shadow(0 0 10px rgba(125, 211, 252, 0.55)); }}
             }}
             @keyframes nutPop {{
                 0% {{ transform: translate(-50%, 0) scale(0.45); opacity: 0; }}
@@ -29,16 +29,16 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 100% {{ transform: translate(-50%, -74px) scale(0.92); opacity: 0; }}
             }}
             @keyframes shadowSquash {{
-                0%, 100% {{ transform: translateX(-50%) scale(1); opacity: 0.45; }}
-                50% {{ transform: translateX(-50%) scale(0.76); opacity: 0.25; }}
+                0%, 100% {{ transform: translateX(-50%) scale(1); opacity: 0.48; }}
+                50% {{ transform: translateX(-50%) scale(0.74); opacity: 0.25; }}
             }}
             @keyframes tailWaveIdle {{
                 0%, 100% {{ transform: rotate(-3deg); }}
                 50% {{ transform: rotate(6deg); }}
             }}
             @keyframes tailWaveRun {{
-                0%, 100% {{ transform: rotate(-16deg); }}
-                50% {{ transform: rotate(14deg); }}
+                0%, 100% {{ transform: rotate(-17deg); }}
+                50% {{ transform: rotate(15deg); }}
             }}
             @keyframes headBobIdle {{
                 0%, 100% {{ transform: rotate(0deg) translateY(0); }}
@@ -100,10 +100,10 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 position: absolute;
                 left: 19%;
                 bottom: 180px;
-                width: 118px;
-                height: 98px;
+                width: 124px;
+                height: 102px;
                 border-radius: 999px;
-                background: radial-gradient(circle, rgba(251,146,60,0.22), rgba(253,230,138,0.08) 62%, transparent 82%);
+                background: transparent;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -113,23 +113,22 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             .squirrel-orb::after {{
                 content: "";
                 position: absolute;
-                bottom: 0px;
+                bottom: 2px;
                 left: 55%;
-                width: 68px;
+                width: 72px;
                 height: 13px;
                 border-radius: 999px;
-                background: rgba(15, 23, 42, 0.55);
-                filter: blur(6px);
+                background: rgba(18, 12, 8, 0.58);
+                filter: blur(7px);
                 animation: shadowSquash 2.2s ease-in-out infinite;
                 pointer-events: none;
             }}
-            .squirrel-orb.powered {{
+            .squirrel-orb.powered .squirrel-rig {{
                 animation: starAura 1s ease-in-out 3;
-                background: radial-gradient(circle, rgba(253,186,116,0.48), rgba(125,211,252,0.18) 65%, transparent 84%);
             }}
             .squirrel-rig {{
-                width: 116px;
-                height: 96px;
+                width: 122px;
+                height: 100px;
                 overflow: visible;
                 filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.55));
                 transition: transform 0.22s ease;
@@ -248,37 +247,52 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             }}
         </style>
 
-        <div id="box" style="width:100vw;height:100vh;background:linear-gradient(180deg,#1F3A4D 0%,#3B6275 44%,#8FB3B8 62%,#4C5A3B 63%,#263022 100%);position:fixed;inset:0;overflow:hidden;font-family:sans-serif;user-select:none;">
+        <div id="box" style="width:100vw;height:100vh;background:linear-gradient(180deg,#4A7885 0%,#7CA4AD 38%,#C7D2C6 60%,#7D5B39 62%,#3A2B1E 100%);position:fixed;inset:0;overflow:hidden;font-family:sans-serif;user-select:none;">
             <div class="shooting-star"></div>
             <div id="power-pill" class="power-pill">✨ Starlight Boost! +5 XP</div>
 
-            <!-- Painterly misty forest trunks & sunbeam rim -->
+            <!-- Soft misty woodland backdrop + sunbeams -->
             <svg viewBox="0 0 400 800" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;">
                 <defs>
-                    <radialGradient id="sunHalo" cx="72%" cy="22%" r="52%">
-                        <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.42"/>
-                        <stop offset="55%" stop-color="#FDBA74" stop-opacity="0.14"/>
-                        <stop offset="100%" stop-color="#93C5FD" stop-opacity="0"/>
+                    <radialGradient id="sunGlow" cx="76%" cy="18%" r="60%">
+                        <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.65"/>
+                        <stop offset="45%" stop-color="#FDE68A" stop-opacity="0.22"/>
+                        <stop offset="100%" stop-color="#94A3B8" stop-opacity="0"/>
                     </radialGradient>
-                    <linearGradient id="mistTrunk" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#334E5E" stop-opacity="0.78"/>
-                        <stop offset="65%" stop-color="#5B7C8C" stop-opacity="0.52"/>
-                        <stop offset="100%" stop-color="#FDE68A" stop-opacity="0.18"/>
+                    <linearGradient id="bgTreeMist" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#5B7E8A" stop-opacity="0.68"/>
+                        <stop offset="65%" stop-color="#8FA9AD" stop-opacity="0.45"/>
+                        <stop offset="100%" stop-color="#C8B69E" stop-opacity="0.2"/>
                     </linearGradient>
-                    <linearGradient id="mtnGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stop-color="#476675"/>
-                        <stop offset="100%" stop-color="#1E333D"/>
+                    <linearGradient id="fgFrameTrunk" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#1E1510"/>
+                        <stop offset="70%" stop-color="#3E2A20"/>
+                        <stop offset="100%" stop-color="#6D4C3D" stop-opacity="0.4"/>
+                    </linearGradient>
+                    <linearGradient id="sunBeam" x1="100%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.26"/>
+                        <stop offset="100%" stop-color="#FEF3C7" stop-opacity="0"/>
                     </linearGradient>
                 </defs>
-                <rect width="400" height="800" fill="url(#sunHalo)"/>
-                <path id="moon-disc" d="M326,136 A18,18 0 1,0 342,162 A14,14 0 1,1 326,136 Z" fill="#FEF3C7" opacity="0.9"/>
-                <path d="M28,0 L46,0 L56,520 L18,520 Z" fill="url(#mistTrunk)"/>
-                <path d="M98,0 L112,0 L120,520 L92,520 Z" fill="url(#mistTrunk)" opacity="0.7"/>
-                <path d="M186,0 L198,0 L204,520 L180,520 Z" fill="url(#mistTrunk)" opacity="0.55"/>
-                <path d="M274,0 L290,0 L302,520 L264,520 Z" fill="url(#mistTrunk)" opacity="0.65"/>
-                <path d="M0,505 L72,458 L142,488 L225,442 L310,482 L400,455 L400,535 L0,535 Z" fill="url(#mtnGrad)" opacity="0.65"/>
+                <rect width="400" height="800" fill="url(#sunGlow)"/>
+                <polygon points="395,0 245,0 70,560 220,560" fill="url(#sunBeam)"/>
+                <polygon points="330,0 295,0 165,560 205,560" fill="url(#sunBeam)"/>
+
+                <!-- Misty background trunks -->
+                <path d="M52,0 L70,0 L78,520 L44,520 Z" fill="url(#bgTreeMist)"/>
+                <path d="M118,0 L132,0 L138,520 L112,520 Z" fill="url(#bgTreeMist)" opacity="0.72"/>
+                <path d="M188,0 L204,0 L212,520 L180,520 Z" fill="url(#bgTreeMist)" opacity="0.58"/>
+                <path d="M254,0 L268,0 L274,520 L248,520 Z" fill="url(#bgTreeMist)" opacity="0.65"/>
+                <path d="M312,0 L328,0 L336,520 L304,520 Z" fill="url(#bgTreeMist)" opacity="0.5"/>
+
+                <!-- Soft framing trunks on left & right edges -->
+                <path d="M-12,0 L28,0 Q34,260 44,560 L-12,560 Z" fill="url(#fgFrameTrunk)" opacity="0.75"/>
+                <path d="M372,0 L412,0 L412,560 L358,560 Q368,260 372,0 Z" fill="url(#fgFrameTrunk)" opacity="0.62"/>
+
+                <path id="moon-disc" d="M332,126 A14,14 0 1,0 344,148 A11,11 0 1,1 332,126 Z" fill="#FEF3C7" opacity="0.55"/>
+
                 <g id="extra-fireflies" style="display:none;">
-                    <circle cx="48" cy="545" r="3" fill="#FDE68A" opacity="0.85"/>
+                    <circle cx="58" cy="545" r="3" fill="#FDE68A" opacity="0.85"/>
                     <circle cx="155" cy="525" r="2.6" fill="#FDBA74" opacity="0.8"/>
                     <circle cx="235" cy="555" r="3.2" fill="#FEF3C7" opacity="0.85"/>
                 </g>
@@ -304,28 +318,38 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
 
             <div class="hud-text" style="position:relative;z-index:20;margin:4px 14px;font-size:12.5px;color:#FFFBEB;max-height:72px;overflow-y:auto;">{rep_str}</div>
 
-            <!-- Painterly mossy forest floor -->
-            <div id="ground-layer" style="position:absolute;bottom:0;left:0;right:0;height:275px;background:linear-gradient(180deg,#8A5A2B 0%,#5A3E24 34%,#2A231B 100%);border-top:2px solid rgba(253,230,138,0.35);z-index:2;pointer-events:none;">
-                <svg viewBox="0 0 400 70" width="100%" height="56" preserveAspectRatio="none" style="position:absolute;top:-16px;left:0;">
-                    <path id="grass-back" d="M0,26 Q65,12 135,24 T275,18 T400,22 L400,70 L0,70 Z" fill="#A16207" opacity="0.8"/>
-                    <path id="grass-front" d="M0,34 Q95,24 195,35 T400,30 L400,70 L0,70 Z" fill="#5F7A3E" opacity="0.65"/>
+            <!-- Painterly curved mossy log & woodland ground -->
+            <div id="ground-layer" style="position:absolute;bottom:0;left:0;right:0;height:275px;background:linear-gradient(180deg,#7B5233 0%,#4E3524 42%,#281B14 100%);z-index:2;pointer-events:none;">
+                <svg viewBox="0 0 400 120" width="100%" height="115" preserveAspectRatio="none" style="position:absolute;top:-34px;left:0;">
+                    <defs>
+                        <linearGradient id="logGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#A67C52"/>
+                            <stop offset="52%" stop-color="#6B4830"/>
+                            <stop offset="100%" stop-color="#362216"/>
+                        </linearGradient>
+                    </defs>
+                    <path id="grass-back" d="M0,55 Q195,-12 400,52 L400,120 L0,120 Z" fill="url(#logGrad)"/>
+                    <path d="M55,48 Q195,2 340,46" fill="none" stroke="#3B2416" stroke-width="2.2" opacity="0.55"/>
+                    <path d="M82,66 Q205,24 318,64" fill="none" stroke="#2A180E" stroke-width="2" opacity="0.45"/>
+                    <path id="grass-front" d="M128,36 Q156,22 184,34 Q165,44 128,36 Z" fill="#84A952" opacity="0.72"/>
+                    <ellipse cx="205" cy="108" rx="34" ry="18" fill="#1B100A"/>
                 </svg>
             </div>
 
             <!-- Painterly Spirit Oak -->
-            <div style="position:absolute;right:-8px;bottom:175px;width:190px;height:248px;z-index:3;pointer-events:none;filter:drop-shadow(0 12px 18px rgba(15,23,42,0.55));">
+            <div style="position:absolute;right:-8px;bottom:175px;width:190px;height:248px;z-index:3;pointer-events:none;filter:drop-shadow(0 12px 18px rgba(15,23,42,0.5));">
                 <svg viewBox="0 0 180 230" width="190" height="248">
                     <defs>
                         <linearGradient id="barkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stop-color="#3E2723"/>
-                            <stop offset="55%" stop-color="#6D4C41"/>
-                            <stop offset="100%" stop-color="#A1887F"/>
+                            <stop offset="0%" stop-color="#3A241A"/>
+                            <stop offset="55%" stop-color="#6B4835"/>
+                            <stop offset="100%" stop-color="#A8826B"/>
                         </linearGradient>
                     </defs>
-                    <path d="M63,96 C60,148 50,192 24,218 L58,215 L75,202 L91,219 L119,216 L135,203 L158,217 C131,191 120,148 118,96 Z" fill="url(#barkGrad)"/>
-                    <path d="M77,114 Q68,150 61,186 M106,112 Q114,154 122,190" stroke="#3E2723" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.65"/>
-                    <ellipse cx="91" cy="162" rx="16" ry="23" fill="#23140E"/>
-                    <ellipse id="glow" cx="91" cy="167" rx="10" ry="15" fill="#FBBF24" opacity="0.28"/>
+                    <path d="M64,98 C60,150 50,192 24,218 L58,215 L75,202 L91,219 L119,216 L135,203 L158,217 C131,191 120,150 118,98 Z" fill="url(#barkGrad)"/>
+                    <path d="M77,114 Q68,150 61,186 M106,112 Q114,154 122,190" stroke="#2D1B12" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.55"/>
+                    <ellipse cx="91" cy="164" rx="15" ry="22" fill="#22130C"/>
+                    <ellipse id="glow" cx="91" cy="169" rx="9" ry="14" fill="#FBBF24" opacity="0.28"/>
                     <g class="tree-canopy">
                         <path id="leaf-back" d="M18,104 C6,92 14,66 36,64 C44,42 70,38 86,50 C104,34 136,40 144,62 C164,66 170,92 154,108 C164,124 142,138 124,128 C106,138 74,138 56,128 C34,136 12,120 18,104 Z" fill="#9A3412"/>
                         <path id="leaf-mid" d="M28,94 C18,82 26,60 46,60 C56,38 82,36 95,48 C112,34 138,42 144,62 C160,66 162,90 146,100 C128,112 52,112 28,94 Z" fill="#EA580C"/>
@@ -349,70 +373,65 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
 
             <div id="acorn-target" class="acorn-drop" style="opacity:0;">🌰</div>
 
-            <!-- Painterly feathered squirrel rig (no harsh black outlines) -->
+            <!-- Painterly feathered squirrel rig -->
             <div id="squirrel-btn" class="squirrel-orb" title="Starlight Boost">
-                <svg class="squirrel-rig" viewBox="0 0 116 96">
+                <svg class="squirrel-rig" viewBox="0 0 120 100">
                     <defs>
                         <linearGradient id="russetFur" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#F59E0B"/>
                             <stop offset="48%" stop-color="#C2410C"/>
-                            <stop offset="100%" stop-color="#6C240F"/>
+                            <stop offset="100%" stop-color="#6A220E"/>
                         </linearGradient>
-                        <linearGradient id="plumeTail" x1="15%" y1="100%" x2="85%" y2="5%">
-                            <stop offset="0%" stop-color="#7C2D12"/>
-                            <stop offset="48%" stop-color="#EA580C"/>
-                            <stop offset="85%" stop-color="#FDBA74"/>
-                            <stop offset="100%" stop-color="#FEF3C7"/>
+                        <linearGradient id="plumeTail" x1="10%" y1="100%" x2="90%" y2="5%">
+                            <stop offset="0%" stop-color="#6A220E"/>
+                            <stop offset="42%" stop-color="#C2410C"/>
+                            <stop offset="76%" stop-color="#F59E0B"/>
+                            <stop offset="100%" stop-color="#FDE68A"/>
                         </linearGradient>
                         <linearGradient id="creamBelly" x1="0%" y1="0%" x2="0%" y2="100%">
                             <stop offset="0%" stop-color="#FFFBEB"/>
                             <stop offset="100%" stop-color="#FDE68A"/>
                         </linearGradient>
+                        <filter id="softFur" x="-15%" y="-15%" width="130%" height="130%">
+                            <feGaussianBlur stdDeviation="0.55"/>
+                        </filter>
                     </defs>
 
-                    <!-- Back hind leg -->
                     <g class="rig-back-leg">
-                        <path d="M47,58 C38,63 31,71 31,78 C35,80 43,79 48,73 C52,68 54,62 56,58 Z" fill="#7C2D12"/>
+                        <path d="M47,60 C37,65 29,73 29,80 C34,82 43,81 49,75 C53,70 55,64 57,60 Z" fill="#7C2D12"/>
                     </g>
-
-                    <!-- Back forepaw -->
                     <g class="rig-back-arm">
-                        <path d="M53,53 C46,59 42,66 44,70 C48,71 53,66 57,59 Z" fill="#9A3412"/>
+                        <path d="M53,55 C46,61 42,68 44,72 C48,73 53,68 57,61 Z" fill="#9A3412"/>
                     </g>
 
-                    <!-- Feathery painterly tail -->
+                    <!-- Feathery multi-strand tail -->
                     <g class="rig-tail">
-                        <path d="M44,60 C22,68 6,52 10,30 C14,12 34,7 45,21 C51,29 45,39 39,43 C33,47 36,53 46,55 Z" fill="url(#plumeTail)"/>
-                        <path d="M22,56 C12,44 15,25 27,18 M30,52 C23,41 25,28 34,23 M38,49 C34,40 36,31 41,28" fill="none" stroke="#FEF3C7" stroke-width="1.3" stroke-linecap="round" opacity="0.62"/>
+                        <path d="M44,62 C18,72 2,52 9,26 C15,8 37,4 49,21 C56,31 48,42 40,46 C34,50 38,56 48,58 Z" fill="url(#plumeTail)"/>
+                        <path d="M36,56 C16,56 10,36 19,21 M41,53 C25,49 21,31 29,18 M45,49 C34,42 32,27 39,17 M48,44 C41,36 42,25 47,20" fill="none" stroke="#FDE68A" stroke-width="1.35" stroke-linecap="round" opacity="0.72" filter="url(#softFur)"/>
                     </g>
 
-                    <!-- Torso + limbs -->
                     <g class="rig-body">
-                        <path d="M41,58 C41,44 57,40 70,48 C77,53 75,65 64,69 C52,72 41,67 41,58 Z" fill="url(#russetFur)"/>
-                        <path d="M54,53 C63,53 69,60 64,67 C56,69 49,64 51,57 Z" fill="url(#creamBelly)" opacity="0.88"/>
+                        <path d="M40,60 C40,45 57,41 71,49 C78,54 76,67 64,71 C51,74 40,69 40,60 Z" fill="url(#russetFur)"/>
+                        <path d="M54,54 C64,54 70,62 64,69 C56,71 48,66 51,58 Z" fill="url(#creamBelly)" opacity="0.9"/>
 
-                        <!-- Front hind leg -->
                         <g class="rig-front-leg">
-                            <path d="M61,60 C69,64 78,70 84,77 C81,80 73,80 68,75 C63,70 60,65 57,61 Z" fill="#B45309"/>
+                            <path d="M61,62 C70,66 79,72 85,79 C81,82 73,82 68,77 C63,72 60,67 57,63 Z" fill="#B45309"/>
                         </g>
-
-                        <!-- Front forepaw -->
                         <g class="rig-front-arm">
-                            <path d="M65,52 C74,55 82,61 84,67 C80,69 74,67 70,62 C66,58 63,56 61,54 Z" fill="#C2410C"/>
+                            <path d="M65,54 C74,57 82,63 84,69 C80,71 74,69 70,64 C66,60 63,58 61,56 Z" fill="#C2410C"/>
                         </g>
 
-                        <!-- Head + ear tufts + whiskers -->
                         <g class="rig-head">
                             <g class="rig-ear">
-                                <path d="M64,32 C66,18 72,11 76,9 C74,17 75,24 71,33 Z" fill="#9A3412"/>
-                                <path d="M68,29 L74,14 M70,30 L77,19" stroke="#FEF3C7" stroke-width="0.9" stroke-linecap="round" opacity="0.72"/>
+                                <path d="M64,33 C66,18 72,10 77,7 C75,16 76,24 72,34 Z" fill="#9A3412"/>
+                                <path d="M68,30 L75,12 M70,31 L78,17 M72,32 L80,23" stroke="#FFFBEB" stroke-width="0.85" stroke-linecap="round" opacity="0.78"/>
                             </g>
-                            <path d="M58,41 C58,29 72,26 82,32 C89,37 90,45 82,49 C73,52 60,49 58,41 Z" fill="url(#russetFur)"/>
-                            <path d="M77,39 C84,40 87,44 82,48 C77,49 74,45 75,41 Z" fill="url(#creamBelly)" opacity="0.85"/>
-                            <ellipse cx="75" cy="38" rx="3.1" ry="3.6" fill="#1E1B18"/>
-                            <circle cx="76.2" cy="36.6" r="1.25" fill="#FFFBEB"/>
-                            <circle cx="85.5" cy="42.5" r="1.5" fill="#451A03"/>
-                            <path d="M78,41 Q73,33 65,30 M78,43 Q72,39 63,39 M78,45 Q73,45 65,47" fill="none" stroke="#FFFBEB" stroke-width="0.7" opacity="0.65"/>
+                            <path d="M57,42 C57,29 72,26 83,32 C90,37 91,46 83,50 C73,53 59,50 57,42 Z" fill="url(#russetFur)"/>
+                            <path d="M77,40 C85,41 88,45 83,49 C77,50 74,46 75,42 Z" fill="url(#creamBelly)" opacity="0.88"/>
+                            <ellipse cx="75" cy="39" rx="3.2" ry="3.8" fill="#1E1B18"/>
+                            <circle cx="76.3" cy="37.5" r="1.35" fill="#FFFBEB"/>
+                            <circle cx="86.5" cy="43.5" r="1.55" fill="#451A03"/>
+                            <path d="M79,42 Q72,33 63,30 M79,44 Q71,40 61,40 M79,46 Q72,46 63,48" fill="none" stroke="#FFFBEB" stroke-width="0.75" opacity="0.68"/>
                         </g>
                     </g>
                 </svg>
@@ -470,12 +489,12 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             cBox.textContent = facts.length ? facts.join(" • ") : "No core facts saved yet.";
 
             const skyModes = [
-                {{ label: "🍂 Sunlit", bg: "linear-gradient(180deg,#1F3A4D 0%,#3B6275 44%,#8FB3B8 62%,#4C5A3B 63%,#263022 100%)", moon: "#FEF3C7" }},
+                {{ label: "🍂 Sunlit", bg: "linear-gradient(180deg,#4A7885 0%,#7CA4AD 38%,#C7D2C6 60%,#7D5B39 62%,#3A2B1E 100%)", moon: "#FEF3C7" }},
                 {{ label: "🌙 Night", bg: "linear-gradient(180deg,#050814 0%,#0E1D38 42%,#1E3A5F 62%,#0B281E 63%,#041711 100%)", moon: "#FEF9C3" }},
                 {{ label: "🌅 Dawn", bg: "linear-gradient(180deg,#1E1B4B 0%,#7C2D12 38%,#F59E0B 62%,#14532D 63%,#052E16 100%)", moon: "#FDE68A" }},
             ];
             const seasons = [
-                {{ label: "🍁 Amber", back: "#9A3412", mid: "#EA580C", rim: "#FDBA74", grass: "#A16207", ground: "linear-gradient(180deg,#8A5A2B 0%,#5A3E24 34%,#2A231B 100%)", glyph: "🍁" }},
+                {{ label: "🍁 Amber", back: "#9A3412", mid: "#EA580C", rim: "#FDBA74", grass: "url(#logGrad)", ground: "linear-gradient(180deg,#7B5233 0%,#4E3524 42%,#281B14 100%)", glyph: "🍁" }},
                 {{ label: "🌸 Sakura", back: "#831843", mid: "#F472B6", rim: "#FBCFE8", grass: "#15803D", ground: "linear-gradient(180deg,#15803D 0%,#0F5132 32%,#062C1E 100%)", glyph: "🌸" }},
                 {{ label: "🍃 Forest", back: "#064E3B", mid: "#15803D", rim: "#34D399", grass: "#15803D", ground: "linear-gradient(180deg,#15803D 0%,#0F5132 32%,#062C1E 100%)", glyph: "🍃" }},
                 {{ label: "❄️ Frost", back: "#1E3A8A", mid: "#60A5FA", rim: "#E0F2FE", grass: "#475569", ground: "linear-gradient(180deg,#64748B 0%,#334155 32%,#0F172A 100%)", glyph: "❄️" }},
