@@ -73,15 +73,18 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 white-space: nowrap;
             }}
             .power-pill.show {{ opacity: 1; }}
+            .hud-text {{
+                text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92), 0 0 4px rgba(0, 0, 0, 0.95);
+            }}
             .task-chip {{
                 display: inline-block;
-                margin: 2px 4px 2px 0;
-                padding: 3px 8px;
-                border-radius: 999px;
-                background: rgba(16, 185, 129, 0.16);
-                border: 1px solid rgba(110, 231, 183, 0.35);
-                color: #D1FAE5;
-                font-size: 11.5px;
+                margin: 2px 6px 2px 0;
+                padding: 2px 0;
+                color: #A7F3D0;
+                font-size: 12px;
+                text-decoration: underline;
+                text-underline-offset: 3px;
+                text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
             }}
         </style>
 
@@ -124,20 +127,20 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             </svg>
 
             <div style="position:relative;z-index:20;padding:12px 14px 0 14px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <span id="lbl" style="color:#F8FAFC;font-size:11px;font-weight:600;background:rgba(9,13,26,0.78);border:1px solid rgba(186,230,253,0.2);padding:4px 9px;border-radius:12px;backdrop-filter:blur(4px);">✨ Tap squirrel for Starlight!</span>
-                <span id="cnt" style="color:#6EE7B7;font-size:11px;font-weight:bold;background:rgba(9,13,26,0.85);border:1px solid rgba(110,231,183,0.28);padding:4px 9px;border-radius:12px;backdrop-filter:blur(4px);">Lv.{level} | XP {xp}</span>
+                <span id="lbl" class="hud-text" style="color:#F8FAFC;font-size:11.5px;font-weight:700;">✨ Tap squirrel for Starlight!</span>
+                <span id="cnt" class="hud-text" style="color:#6EE7B7;font-size:11.5px;font-weight:800;">Lv.{level} | XP {xp}</span>
             </div>
 
-            <div style="position:relative;z-index:20;margin:8px 12px;background:rgba(10,16,30,0.62);backdrop-filter:blur(8px);border:1px solid rgba(186,230,253,0.16);border-radius:14px;padding:9px 12px;color:#F8FAFC;box-shadow:0 8px 24px rgba(0,0,0,0.45);">
-                <div style="font-size:10.5px;color:#94A3B8;font-weight:700;">🎯 CURRENT FOCUS</div>
-                <div id="f-box" style="font-size:12.5px;background:rgba(30,41,59,0.65);padding:5px 9px;border-radius:8px;margin:3px 0 6px 0;"></div>
-                <div style="font-size:10.5px;color:#94A3B8;font-weight:700;">✅ ACTION ITEMS (Tap to evolve tree & feed)</div>
-                <div id="t-box" style="margin:3px 0 6px 0;font-size:12.5px;"></div>
-                <div style="font-size:10.5px;color:#94A3B8;font-weight:700;">🧱 CORE FACTS</div>
-                <div id="c-box" style="margin-top:2px;font-size:12px;color:#CBD5E1;"></div>
+            <div class="hud-text" style="position:relative;z-index:20;margin:10px 14px 6px 14px;color:#F8FAFC;">
+                <div style="font-size:10.5px;color:#BAE6FD;font-weight:800;letter-spacing:0.4px;">🎯 CURRENT FOCUS</div>
+                <div id="f-box" style="font-size:13px;padding:2px 0 7px 0;color:#FFFFFF;"></div>
+                <div style="font-size:10.5px;color:#BAE6FD;font-weight:800;letter-spacing:0.4px;">✅ ACTION ITEMS (Tap to evolve tree & feed)</div>
+                <div id="t-box" style="padding:2px 0 7px 0;font-size:12.5px;"></div>
+                <div style="font-size:10.5px;color:#BAE6FD;font-weight:800;letter-spacing:0.4px;">🧱 CORE FACTS</div>
+                <div id="c-box" style="padding-top:2px;font-size:12px;color:#E2E8F0;"></div>
             </div>
 
-            <div style="position:relative;z-index:20;margin:0 12px;background:rgba(15,23,42,0.65);backdrop-filter:blur(6px);border:1px solid rgba(110,231,183,0.28);border-radius:12px;padding:7px 11px;font-size:12px;color:#E2E8F0;max-height:72px;overflow-y:auto;">{rep_str}</div>
+            <div class="hud-text" style="position:relative;z-index:20;margin:4px 14px;font-size:12.5px;color:#F1F5F9;max-height:72px;overflow-y:auto;">{rep_str}</div>
 
             <div style="position:absolute;bottom:0;left:0;right:0;height:275px;background:linear-gradient(180deg,#15803D 0%,#0F5132 32%,#062C1E 100%);border-top:2px solid #34D39988;z-index:2;pointer-events:none;">
                 <svg viewBox="0 0 400 70" width="100%" height="55" preserveAspectRatio="none" style="position:absolute;top:-16px;left:0;">
