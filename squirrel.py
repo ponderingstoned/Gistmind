@@ -21,25 +21,7 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             }}
             @keyframes starAura {{
                 0%, 100% {{ box-shadow: 0 0 0 rgba(125, 211, 252, 0); }}
-                50% {{ box-shadow: 0 0 30px rgba(125, 211, 252, 0.95), 0 0 14px rgba(254, 240, 138, 0.65); }}
-            }}
-            @keyframes idleBreath {{
-                0%, 100% {{ transform: translateY(0) rotate(0deg) scale(1, 1); }}
-                45% {{ transform: translateY(-4px) rotate(-2deg) scale(0.98, 1.04); }}
-                75% {{ transform: translateY(1px) rotate(1.5deg) scale(1.03, 0.96); }}
-            }}
-            @keyframes scurryGait {{
-                0%   {{ transform: translateY(0px) rotate(-9deg) scale(1.06, 0.92); }}
-                25%  {{ transform: translateY(-13px) rotate(7deg) scale(0.95, 1.07); }}
-                50%  {{ transform: translateY(-2px) rotate(-7deg) scale(1.05, 0.94); }}
-                75%  {{ transform: translateY(-11px) rotate(6deg) scale(0.96, 1.06); }}
-                100% {{ transform: translateY(0px) rotate(-8deg) scale(1.05, 0.93); }}
-            }}
-            @keyframes pounceNut {{
-                0%   {{ transform: translateY(0) rotate(0deg) scale(1); }}
-                35%  {{ transform: translateY(-18px) rotate(-14deg) scale(1.08, 0.95); }}
-                70%  {{ transform: translateY(4px) rotate(8deg) scale(1.1, 0.88); }}
-                100% {{ transform: translateY(0) rotate(0deg) scale(1); }}
+                50% {{ box-shadow: 0 0 32px rgba(125, 211, 252, 0.95), 0 0 14px rgba(254, 240, 138, 0.65); }}
             }}
             @keyframes nutPop {{
                 0% {{ transform: translate(-50%, 0) scale(0.4); opacity: 0; }}
@@ -47,9 +29,47 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 100% {{ transform: translate(-50%, -72px) scale(0.9); opacity: 0; }}
             }}
             @keyframes shadowSquash {{
-                0%, 100% {{ transform: translateX(-50%) scale(1); opacity: 0.52; }}
+                0%, 100% {{ transform: translateX(-50%) scale(1); opacity: 0.55; }}
                 50% {{ transform: translateX(-50%) scale(0.72); opacity: 0.3; }}
             }}
+            @keyframes tailWaveIdle {{
+                0%, 100% {{ transform: rotate(-5deg); }}
+                50% {{ transform: rotate(9deg); }}
+            }}
+            @keyframes tailWaveRun {{
+                0%, 100% {{ transform: rotate(-22deg); }}
+                50% {{ transform: rotate(18deg); }}
+            }}
+            @keyframes headBobIdle {{
+                0%, 100% {{ transform: rotate(0deg) translateY(0); }}
+                50% {{ transform: rotate(-6deg) translateY(-2px); }}
+            }}
+            @keyframes headBobRun {{
+                0%, 100% {{ transform: rotate(-8deg) translateY(-1px); }}
+                50% {{ transform: rotate(7deg) translateY(2px); }}
+            }}
+            @keyframes legFrontSwing {{
+                0%, 100% {{ transform: rotate(28deg); }}
+                50% {{ transform: rotate(-34deg); }}
+            }}
+            @keyframes legBackSwing {{
+                0%, 100% {{ transform: rotate(-30deg); }}
+                50% {{ transform: rotate(32deg); }}
+            }}
+            @keyframes earFlick {{
+                0%, 86%, 100% {{ transform: rotate(0deg); }}
+                91% {{ transform: rotate(-18deg); }}
+                96% {{ transform: rotate(6deg); }}
+            }}
+            @keyframes bodyHopRun {{
+                0%, 100% {{ transform: translateY(0px) rotate(-4deg); }}
+                50% {{ transform: translateY(-9px) rotate(4deg); }}
+            }}
+            @keyframes bodyIdle {{
+                0%, 100% {{ transform: translateY(0px); }}
+                50% {{ transform: translateY(-2.5px); }}
+            }}
+
             .shooting-star {{
                 position: absolute;
                 top: 85px;
@@ -64,25 +84,25 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             }}
             .squirrel-orb {{
                 position: absolute;
-                left: 22%;
-                bottom: 185px;
-                width: 86px;
-                height: 86px;
+                left: 20%;
+                bottom: 182px;
+                width: 108px;
+                height: 92px;
                 border-radius: 999px;
-                background: radial-gradient(circle, rgba(253,224,71,0.32), rgba(56,189,248,0.12) 65%, transparent 78%);
+                background: radial-gradient(circle, rgba(253,224,71,0.24), rgba(56,189,248,0.10) 65%, transparent 80%);
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 cursor: pointer;
                 z-index: 15;
-                transition: left 0.92s cubic-bezier(0.34, 1.25, 0.64, 1), bottom 0.92s cubic-bezier(0.34, 1.38, 0.64, 1);
+                transition: left 0.95s cubic-bezier(0.32, 1.18, 0.56, 1), bottom 0.95s cubic-bezier(0.32, 1.25, 0.56, 1);
             }}
             .squirrel-orb::after {{
                 content: "";
                 position: absolute;
-                bottom: -6px;
-                left: 50%;
-                width: 52px;
+                bottom: -2px;
+                left: 54%;
+                width: 62px;
                 height: 12px;
                 border-radius: 999px;
                 background: rgba(0, 0, 0, 0.55);
@@ -90,30 +110,61 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 animation: shadowSquash 2.2s ease-in-out infinite;
                 pointer-events: none;
             }}
-            .squirrel-sprite {{
-                display: inline-block;
-                font-size: 48px;
-                transform-origin: 50% 82%;
-                filter: drop-shadow(0 6px 10px rgba(0,0,0,0.65));
-                animation: idleBreath 2.4s ease-in-out infinite;
-                transition: transform 0.25s ease;
-            }}
-            .squirrel-orb.facing-left .squirrel-sprite {{
-                transform: scaleX(-1);
-            }}
-            .squirrel-orb.running .squirrel-sprite {{
-                animation: scurryGait 0.34s ease-in-out infinite;
-            }}
-            .squirrel-orb.facing-left.running .squirrel-sprite {{
-                animation: scurryGait 0.34s ease-in-out infinite;
-            }}
-            .squirrel-orb.pouncing .squirrel-sprite {{
-                animation: pounceNut 0.45s ease-out;
-            }}
             .squirrel-orb.powered {{
                 animation: starAura 0.95s ease-in-out 3;
-                background: radial-gradient(circle, rgba(254,240,138,0.75), rgba(125,211,252,0.38) 65%, transparent 82%);
+                background: radial-gradient(circle, rgba(254,240,138,0.65), rgba(125,211,252,0.34) 65%, transparent 84%);
             }}
+            .squirrel-rig {{
+                width: 106px;
+                height: 88px;
+                overflow: visible;
+                filter: drop-shadow(0 6px 10px rgba(0,0,0,0.65));
+                transition: transform 0.2s ease;
+            }}
+            .squirrel-orb.facing-left .squirrel-rig {{
+                transform: scaleX(-1);
+            }}
+            .rig-body {{
+                transform-origin: 56px 56px;
+                animation: bodyIdle 2.3s ease-in-out infinite;
+            }}
+            .rig-tail {{
+                transform-origin: 42px 54px;
+                animation: tailWaveIdle 2.6s ease-in-out infinite;
+            }}
+            .rig-head {{
+                transform-origin: 67px 42px;
+                animation: headBobIdle 3.1s ease-in-out infinite;
+            }}
+            .rig-ear {{
+                transform-origin: 68px 25px;
+                animation: earFlick 4.6s ease-in-out infinite;
+            }}
+            .rig-front-leg, .rig-front-arm {{
+                transform-origin: 66px 57px;
+            }}
+            .rig-back-leg, .rig-back-arm {{
+                transform-origin: 46px 58px;
+            }}
+
+            .squirrel-orb.running .rig-body {{
+                animation: bodyHopRun 0.36s ease-in-out infinite;
+            }}
+            .squirrel-orb.running .rig-tail {{
+                animation: tailWaveRun 0.36s ease-in-out infinite;
+            }}
+            .squirrel-orb.running .rig-head {{
+                animation: headBobRun 0.36s ease-in-out infinite;
+            }}
+            .squirrel-orb.running .rig-front-leg,
+            .squirrel-orb.running .rig-front-arm {{
+                animation: legFrontSwing 0.36s ease-in-out infinite;
+            }}
+            .squirrel-orb.running .rig-back-leg,
+            .squirrel-orb.running .rig-back-arm {{
+                animation: legBackSwing 0.36s ease-in-out infinite;
+            }}
+
             .acorn-drop {{
                 position: absolute;
                 bottom: 176px;
@@ -122,7 +173,7 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 z-index: 12;
                 pointer-events: none;
                 filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
-                transition: left 0.35s ease, bottom 0.35s ease, transform 0.35s ease, opacity 0.25s ease;
+                transition: left 0.35s ease, bottom 0.35s ease, opacity 0.25s ease;
             }}
             .acorn-pop {{
                 position: absolute;
@@ -254,7 +305,56 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
 
             <div id="acorn-target" class="acorn-drop" style="opacity:0;">🌰</div>
             <div id="squirrel-btn" class="squirrel-orb" title="Starlight Boost">
-                <span id="squirrel-sprite" class="squirrel-sprite">🐿️</span>
+                <svg class="squirrel-rig" viewBox="0 0 112 90">
+                    <defs>
+                        <linearGradient id="furGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#D97706"/>
+                            <stop offset="55%" stop-color="#9A3412"/>
+                            <stop offset="100%" stop-color="#451A03"/>
+                        </linearGradient>
+                        <linearGradient id="tailGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#7C2D12"/>
+                            <stop offset="55%" stop-color="#C2410C"/>
+                            <stop offset="100%" stop-color="#FDBA74"/>
+                        </linearGradient>
+                    </defs>
+
+                    <g class="rig-back-leg">
+                        <path d="M45,56 Q34,66 36,75 L48,75 Q49,66 53,60 Z" fill="#7C2D12" stroke="#291204" stroke-width="1.8" stroke-linejoin="round"/>
+                    </g>
+                    <g class="rig-back-arm">
+                        <path d="M52,51 Q44,58 43,66 L50,67 Q53,60 58,54 Z" fill="#9A3412" stroke="#291204" stroke-width="1.6"/>
+                    </g>
+
+                    <g class="rig-tail">
+                        <path d="M44,56 C20,62 6,42 14,22 C20,8 38,10 42,24 C45,33 34,38 38,46 C42,51 47,48 50,53 Z" fill="url(#tailGrad)" stroke="#291204" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M36,48 C22,49 17,33 23,22 C27,15 35,18 35,28" fill="none" stroke="#FED7AA" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+                    </g>
+
+                    <g class="rig-body">
+                        <path d="M42,56 C42,43 56,39 68,45 C75,50 74,62 64,66 C52,69 42,65 42,56 Z" fill="url(#furGrad)" stroke="#291204" stroke-width="2"/>
+                        <path d="M55,49 C63,50 67,57 63,63 C57,65 51,61 52,54 Z" fill="#FDE68A" opacity="0.72"/>
+
+                        <g class="rig-front-leg">
+                            <path d="M62,58 Q71,67 74,75 L84,74 Q81,64 70,57 Z" fill="#B45309" stroke="#291204" stroke-width="1.8" stroke-linejoin="round"/>
+                        </g>
+                        <g class="rig-front-arm">
+                            <path d="M66,50 Q76,55 81,63 L75,67 Q69,60 62,55 Z" fill="#C2410C" stroke="#291204" stroke-width="1.6"/>
+                        </g>
+
+                        <g class="rig-head">
+                            <g class="rig-ear">
+                                <path d="M64,31 Q67,14 75,18 Q74,27 70,33 Z" fill="#9A3412" stroke="#291204" stroke-width="1.7"/>
+                            </g>
+                            <path d="M58,39 C58,28 72,25 81,31 C88,35 89,43 82,47 C73,50 60,48 58,39 Z" fill="url(#furGrad)" stroke="#291204" stroke-width="2"/>
+                            <path d="M77,37 C83,38 86,41 82,45 C77,46 74,43 75,39 Z" fill="#FDE68A" opacity="0.65"/>
+                            <circle cx="75" cy="36" r="2.7" fill="#0F172A"/>
+                            <circle cx="76" cy="35" r="1" fill="#FFFFFF"/>
+                            <circle cx="85" cy="40" r="1.6" fill="#291204"/>
+                            <path d="M79,43 Q82,45 84,43" fill="none" stroke="#291204" stroke-width="1.3" stroke-linecap="round"/>
+                        </g>
+                    </g>
+                </svg>
             </div>
         </div>
 
@@ -268,7 +368,6 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             const tBox = document.getElementById("t-box");
             const cBox = document.getElementById("c-box");
             const btn = document.getElementById("squirrel-btn");
-            const sprite = document.getElementById("squirrel-sprite");
             const acorn = document.getElementById("acorn-target");
             const pill = document.getElementById("power-pill");
             const badge = document.getElementById("cnt");
@@ -328,22 +427,18 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 setTimeout(() => pop.remove(), 1100);
             }}
 
-            let currentLeft = 22;
-            let currentBottom = 185;
+            let currentLeft = 20;
+            let currentBottom = 182;
             let busyForaging = false;
-
-            function applyFacing() {{
-                sprite.style.transform = btn.classList.contains("facing-left") ? "scaleX(-1)" : "scaleX(1)";
-            }}
 
             function forageForNut(amount = 5, customMsg = null) {{
                 if (busyForaging) return;
                 busyForaging = true;
 
-                const targetLeft = Math.floor(14 + Math.random() * 52);
-                const targetBottom = Math.floor(160 + Math.random() * 68);
+                const targetLeft = Math.floor(10 + Math.random() * 52);
+                const targetBottom = Math.floor(158 + Math.random() * 66);
 
-                acorn.style.left = (targetLeft + 6) + "%";
+                acorn.style.left = (targetLeft + 8) + "%";
                 acorn.style.bottom = (targetBottom + 36) + "px";
                 acorn.style.opacity = "1";
                 setTimeout(() => {{
@@ -355,9 +450,7 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 }} else {{
                     btn.classList.remove("facing-left");
                 }}
-                applyFacing();
 
-                btn.classList.remove("pouncing");
                 btn.classList.add("running");
 
                 requestAnimationFrame(() => {{
@@ -370,15 +463,11 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
 
                 setTimeout(() => {{
                     btn.classList.remove("running");
-                    btn.classList.add("pouncing");
                     acorn.style.opacity = "0";
-                    spawnNutPop(targetLeft + 4, targetBottom, "🌰");
+                    spawnNutPop(targetLeft + 5, targetBottom, "🌰");
                     triggerBoost(amount, customMsg || ("🌰 Found a nut! +" + amount + " XP"));
-                    setTimeout(() => {{
-                        btn.classList.remove("pouncing");
-                        busyForaging = false;
-                    }}, 460);
-                }}, 860);
+                    busyForaging = false;
+                }}, 920);
             }}
 
             function triggerBoost(amount = 5, customMsg = null) {{
@@ -387,7 +476,7 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 if (localXp >= threshold) {{
                     localLvl += 1;
                     pill.textContent = "🌟 LEVEL UP! Squirrel is now Lv." + localLvl;
-                    spawnNutPop(currentLeft + 4, currentBottom, "✨");
+                    spawnNutPop(currentLeft + 5, currentBottom, "✨");
                 }} else {{
                     pill.textContent = customMsg || ("✨ Starlight Boost! +" + amount + " XP");
                 }}
@@ -400,7 +489,6 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             }}
 
             syncTreeVisuals();
-            applyFacing();
             btn.addEventListener("click", () => forageForNut(5));
             setInterval(() => forageForNut(5, "🌠 Shooting star nut! +5 XP"), 11000);
         </script>
