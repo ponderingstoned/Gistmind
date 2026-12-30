@@ -82,13 +82,12 @@ with st.expander(f"📌 Live Brain Vault ({task_count} active tasks)", expanded=
 
 def update_adhd_gist(client, current_mem, user_input_content, ai_reply):
     prompt = f"""
-    You are a specialized memory organizer for users with ADHD. The user may ramble, jump between topics, or provide too much information at once.
-    Extract ONLY what matters into clean, concise JSON:
-    1. "core_facts": Permanent personal facts, constraints, or preferences (list of short strings). Remove outdated ones.
-    2. "action_items": Concrete tasks, to-dos, or deadlines mentioned (list of short strings). Keep existing incomplete tasks unless the user says they finished them.
-    3. "current_focus": A 1-sentence anchor summarizing the main goal right now.
+    You are a ruthless, ultra-concise memory filter for users with ADHD. Your job is to extract ONLY the bare-bones signal and strip away all conversational fluff, jokes, metaphors, exaggerations, and storytelling.
     
-    Discard tangents, filler, and emotional venting once acknowledged.
+    Update the JSON memory using these strict rules:
+    1. "core_facts": Only objective, permanent personal facts or constraints (e.g., "Allergic to shellfish", NOT "Allergic to shellfish and will swell like a grape"). Keep each item under 6 words. Remove outdated facts.
+    2. "action_items": Concrete tasks or deadlines only (e.g., "Buy cat food", "Wash dishes"). Keep each item under 6 words. Keep existing incomplete tasks unless finished.
+    3. "current_focus": One short sentence (under 10 words) stating the immediate goal right now.
     
     Current Memory: {json.dumps(current_mem)}
     AI replied: {ai_reply}
@@ -125,10 +124,10 @@ if new_audio or text_val:
     
     system_prompt = f"""
     You are a calm, structured AI assistant designed for people with ADHD and context overload.
-    - Keep your answers clear, scannable, and non-overwhelming.
-    - Use short bullet points for steps.
-    - Gently keep the user grounded in their Current Focus if they get distracted.
-    - Rely ONLY on this compressed memory vault for background context:
+    - Briefly confirm what you caught from their message without repeating fluff.
+    - Keep answers clear, scannable, and under 3 short bullet points.
+    - Gently keep the user grounded in their Current Focus.
+    - Rely ONLY on this compressed memory vault for past context:
     {json.dumps(st.session_state.memory)}
     """
 
