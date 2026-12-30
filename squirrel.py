@@ -122,7 +122,7 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
         }}
 
         function makeAcornSvg() {{
-            return '<svg viewBox=\'0 0 22 26\' width=\'18\' height=\'22\' style=\'filter:drop-shadow(0 2px 3px rgba(0,0,0,0.6));\'><path d=\'M11,7 C5,7 4,15 6,20 C8,24 14,24 16,20 C18,15 17,7 11,7 Z\' fill=\'#D97706\' stroke=\'#431407\' stroke-width=\'1.8\'/><path d=\'M8,11 C7,14 7,17 9,19\' stroke=\'#FEF3C7\' stroke-width=\'1.6\' stroke-linecap=\'round\' fill=\'none\'/><path d=\'M3,10 Q11,3 19,10 L17,12 Q11,8 5,12 Z\' fill=\'#5C2D0C\' stroke=\'#291204\' stroke-width=\'1.6\'/><path d=\'M11,5 L12,2\' stroke=\'#291204\' stroke-width=\'2\' stroke-linecap=\'round\'/></svg>';
+            return '<svg viewBox=&quot;0 0 22 26&quot; width=&quot;18&quot; height=&quot;22&quot;><path d=&quot;M11,7 C5,7 4,15 6,20 C8,24 14,24 16,20 C18,15 17,7 11,7 Z&quot; fill=&quot;#D97706&quot; stroke=&quot;#431407&quot; stroke-width=&quot;1.8&quot;/><path d=&quot;M3,10 Q11,3 19,10 L17,12 Q11,8 5,12 Z&quot; fill=&quot;#5C2D0C&quot; stroke=&quot;#291204&quot; stroke-width=&quot;1.6&quot;/></svg>';
         }}
 
         function draw() {{
