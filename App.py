@@ -68,7 +68,7 @@ with st.expander(f"📌 Live Brain Vault ({task_count} active tasks)", expanded=
                 if i not in completed_indices
             ]
             st.session_state.feed_squirrel = True
-            st.toast("Task done! Feeding the squirrel! 🌰🎉")
+            st.toast("Task done! Squirrel feast! 🌰🎉")
             st.rerun()
     else:
         st.caption("No tasks extracted yet.")
@@ -80,167 +80,149 @@ with st.expander(f"📌 Live Brain Vault ({task_count} active tasks)", expanded=
     else:
         st.caption("No core facts saved yet.")
 
-    # --- DIGGING & FEASTING SQUIRREL FIDGET ---
+    # --- ANIMATED SQUIRREL & HOLLOW TREE HABITAT ---
     should_feed = "true" if st.session_state.feed_squirrel else "false"
     st.session_state.feed_squirrel = False
 
     components.html(f"""
-    <div id="fidget-box" onclick="digForNuts()" style="
-        background: #0F172A;
+    <div id="meadow" style="
+        position: relative;
+        width: 100%;
+        height: 132px;
+        background: linear-gradient(180deg, #0F172A 0%, #162238 76%, #143628 76%, #0D261C 100%);
         border: 1px solid #334155;
-        border-radius: 12px;
-        padding: 12px 14px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        cursor: pointer;
+        border-radius: 14px;
+        overflow: hidden;
         user-select: none;
         -webkit-tap-highlight-color: transparent;
         font-family: sans-serif;
         margin-top: 6px;
-        position: relative;
-        overflow: hidden;
     ">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="position: relative; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
-                <span id="squirrel" style="font-size: 30px; display: inline-block; transition: transform 0.1s ease;">🐿️</span>
-                <span id="fx" style="position: absolute; top: -6px; right: -6px; font-size: 14px; opacity: 0; transition: all 0.25s ease;">💨</span>
-            </div>
-            <div>
-                <div id="msg" style="color: #F8FAFC; font-size: 13px; font-weight: 600;">Tap me to dig for acorns!</div>
-                <div id="sub" style="color: #94A3B8; font-size: 11px;">Complete a task to feed the stockpile</div>
-            </div>
+        <!-- Status Pill -->
+        <div style="position: absolute; top: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 10;">
+            <span id="status-text" style="color: #E2E8F0; font-size: 11.5px; font-weight: 600; background: rgba(15,23,42,0.75); padding: 3px 9px; border-radius: 12px;">
+                Tap the squirrel to forage!
+            </span>
+            <span id="stash-pill" style="color: #4ADE80; font-size: 11.5px; font-weight: bold; background: rgba(15,23,42,0.85); padding: 3px 9px; border-radius: 12px; border: 1px solid #1E293B;">
+                Tree: <span id="tree-count">0</span>/10 | Ground: <span id="ground-count">0</span>
+            </span>
         </div>
-        <div id="badge" style="background: #1E293B; color: #4ADE80; padding: 5px 11px; border-radius: 20px; font-size: 13px; font-weight: bold; transition: transform 0.15s ease;">
-            🌰 <span id="count">0</span>
+
+        <!-- Hollow Oak Tree on Right -->
+        <div id="tree" style="position: absolute; right: 12px; bottom: 18px; width: 68px; height: 96px; z-index: 2;">
+            <svg viewBox="0 0 80 110" width="68" height="96">
+                <!-- Canopy -->
+                <circle cx="40" cy="30" r="28" fill="#15803D"/>
+                <circle cx="22" cy="36" r="18" fill="#166534"/>
+                <circle cx="58" cy="36" r="18" fill="#166534"/>
+                <!-- Trunk -->
+                <path d="M28,50 L24,105 L56,105 L52,50 Z" fill="#78350F"/>
+                <!-- Dark Hollow -->
+                <ellipse cx="40" cy="78" rx="10" ry="14" fill="#291204"/>
+                <!-- Hollow Fill Indicator -->
+                <ellipse id="hollow-glow" cx="40" cy="82" rx="7" ry="9" fill="#D97706" opacity="0"/>
+            </svg>
+        </div>
+
+        <!-- Ground Acorn Pile Container -->
+        <div id="ground-pile" style="position: absolute; right: 64px; bottom: 14px; width: 120px; height: 26px; pointer-events: none; z-index: 3;"></div>
+
+        <!-- Dirt / Heart Particle FX -->
+        <div id="fx" style="position: absolute; bottom: 38px; left: 45px; font-size: 15px; opacity: 0; pointer-events: none; z-index: 8; transition: all 0.25s ease;">💨</div>
+
+        <!-- Animated Interactive Squirrel -->
+        <div id="squirrel-wrap" onclick="handleSquirrelTap()" style="
+            position: absolute;
+            bottom: 16px;
+            left: 36px;
+            width: 48px;
+            height: 44px;
+            cursor: pointer;
+            z-index: 5;
+            transition: left 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.15s ease;
+        ">
+            <svg id="squirrel-svg" viewBox="0 0 64 56" width="48" height="44" style="overflow: visible;">
+                <!-- Bushy Tail -->
+                <path id="tail" d="M18,40 C2,38 0,14 16,10 C25,8 28,20 22,28 C28,24 30,36 20,42 Z" fill="#D97706" style="transform-origin: 20px 40px; transition: transform 0.2s ease;"/>
+                <!-- Body -->
+                <ellipse cx="32" cy="36" rx="11" ry="13" fill="#B45309"/>
+                <!-- Belly -->
+                <ellipse cx="35" cy="37" rx="6" ry="9" fill="#FDE68A"/>
+                <!-- Head -->
+                <circle cx="38" cy="21" r="9" fill="#B45309"/>
+                <!-- Ear -->
+                <ellipse cx="34" cy="12" rx="3" ry="5" fill="#92400E"/>
+                <!-- Eye -->
+                <circle cx="41" cy="19" r="1.8" fill="#0F172A"/>
+                <circle cx="41.6" cy="18.4" r="0.6" fill="#FFFFFF"/>
+                <!-- Nose -->
+                <circle cx="47" cy="21" r="1.5" fill="#451A03"/>
+                <!-- Little Arm & Carried Acorn -->
+                <ellipse cx="42" cy="32" rx="5" ry="3" fill="#92400E"/>
+                <g id="carried-nut" style="display: none;">
+                    <ellipse cx="48" cy="32" rx="4" ry="5" fill="#D97706"/>
+                    <path d="M44,29 Q48,26 52,29 Z" fill="#78350F"/>
+                </g>
+                <!-- Feet -->
+                <ellipse cx="28" cy="49" rx="5" ry="2.5" fill="#78350F"/>
+                <ellipse cx="38" cy="49" rx="5" ry="2.5" fill="#78350F"/>
+            </svg>
         </div>
     </div>
 
     <script>
         const feedNow = {should_feed};
-        let nuts = parseInt(localStorage.getItem("gistmind_nuts") || "0");
-        let flip = 1;
-        let isEating = false;
+        const MAX_TREE = 10;
+        const MAX_GROUND_VISUAL = 15;
 
-        const sq = document.getElementById("squirrel");
+        let totalNuts = parseInt(localStorage.getItem("gistmind_tree_nuts") || "0");
+        let busy = false;
+        let hopTimer = null;
+
+        const meadow = document.getElementById("meadow");
+        const sqWrap = document.getElementById("squirrel-wrap");
+        const sqSvg = document.getElementById("squirrel-svg");
+        const tail = document.getElementById("tail");
+        const carriedNut = document.getElementById("carried-nut");
         const fx = document.getElementById("fx");
-        const cnt = document.getElementById("count");
-        const msg = document.getElementById("msg");
-        const sub = document.getElementById("sub");
-        const badge = document.getElementById("badge");
+        const statusText = document.getElementById("status-text");
+        const treeCountEl = document.getElementById("tree-count");
+        const groundCountEl = document.getElementById("ground-count");
+        const hollowGlow = document.getElementById("hollow-glow");
+        const groundPile = document.getElementById("ground-pile");
 
-        cnt.innerText = nuts;
-
-        function showFx(emoji) {{
-            fx.innerText = emoji;
-            fx.style.opacity = "1";
-            fx.style.transform = "translateY(-8px)";
-            setTimeout(() => {{
-                fx.style.opacity = "0";
-                fx.style.transform = "translateY(0px)";
-            }}, 260);
-        }}
-
-        function digForNuts() {{
-            if (isEating) return;
-            flip *= -1;
-            const luckyFind = Math.random() < 0.25;
-            const found = luckyFind ? 3 : 1;
-            nuts += found;
-            localStorage.setItem("gistmind_nuts", nuts);
-            cnt.innerText = nuts;
-
-            sq.style.transform = `translateY(4px) scaleX(${{flip}}) rotate(${{flip * 35}}deg)`;
-            badge.style.transform = "scale(1.15)";
-            showFx(luckyFind ? "✨🌰" : "💨");
-
-            if (luckyFind) {{
-                msg.innerText = "Jackpot! Found a hidden stash! (+3)";
-            }} else {{
-                const digLines = [
-                    "Dig, dig, dig... found one! 🌰",
-                    "Sniffing through the leaves... 🍂",
-                    "Adding to the winter stash! 🐾",
-                    "Scratching the dirt... got it! 💨"
-                ];
-                msg.innerText = digLines[Math.floor(Math.random() * digLines.length)];
+        // Gentle idle tail wag
+        setInterval(() => {{
+            if (!busy) {{
+                tail.style.transform = "rotate(-8deg)";
+                setTimeout(() => {{ tail.style.transform = "rotate(4deg)"; }}, 400);
             }}
+        }}, 1600);
 
-            setTimeout(() => {{
-                sq.style.transform = `translateY(0px) scaleX(${{flip}}) rotate(0deg)`;
-                badge.style.transform = "scale(1)";
-            }}, 140);
-        }}
+        function renderStash() {{
+            const inTree = Math.min(totalNuts, MAX_TREE);
+            const onGround = Math.max(0, totalNuts - MAX_TREE);
+            treeCountEl.innerText = inTree;
+            groundCountEl.innerText = onGround;
 
-        function eatStockpile() {{
-            isEating = true;
-            if (nuts <= 0) {{
-                msg.innerText = "Task crushed! Munching a victory nut! 🎉";
-                sub.innerText = "Tap to dig up more acorns";
-                showFx("😋");
-                sq.style.transform = "scale(1.25)";
-                setTimeout(() => {{
-                    sq.style.transform = "scale(1)";
-                    isEating = false;
-                }}, 600);
-                return;
+            // Update hollow tree glow based on fullness
+            hollowGlow.setAttribute("opacity", (inTree / MAX_TREE) * 0.95);
+
+            // Render neat capped pile of acorns on ground when tree overflows
+            groundPile.innerHTML = "";
+            const visualCount = Math.min(onGround, MAX_GROUND_VISUAL);
+            for (let i = 0; i < visualCount; i++) {{
+                const nut = document.createElement("span");
+                nut.innerText = "🌰";
+                nut.style.position = "absolute";
+                nut.style.fontSize = "13px";
+                const col = i % 5;
+                const row = Math.floor(i / 5);
+                nut.style.right = (col * 15 + (row * 6)) + "px";
+                nut.style.bottom = (row * 7) + "px";
+                groundPile.appendChild(nut);
             }}
-
-            msg.innerText = "Nom nom nom! Eating the stockpile! 😋";
-            sub.innerText = "Task reward unlocked!";
-            badge.style.color = "#FACC15";
-
-            const chewInterval = setInterval(() => {{
-                if (nuts > 0) {{
-                    const bite = nuts > 15 ? Math.ceil(nuts / 8) : 1;
-                    nuts = Math.max(0, nuts - bite);
-                    localStorage.setItem("gistmind_nuts", nuts);
-                    cnt.innerText = nuts;
-                    flip *= -1;
-                    sq.style.transform = `translateY(-5px) scale(1.2) scaleX(${{flip}})`;
-                    showFx("💖");
-                    setTimeout(() => {{
-                        sq.style.transform = `translateY(0px) scale(1) scaleX(${{flip}})`;
-                    }}, 110);
-                }} else {{
-                    clearInterval(chewInterval);
-                    badge.style.color = "#4ADE80";
-                    msg.innerText = "Belly full! Ready for the next task! 💪";
-                    sub.innerText = "Tap me to dig for more acorns";
-                    isEating = false;
-                }}
-            }}, 220);
         }}
 
-        if (feedNow) {{
-            eatStockpile();
-        }}
-    </script>
-    """, height=82)
-
-def update_adhd_gist(client, current_mem, user_input_content, ai_reply):
-    prompt = f"""
-    You are a ruthless, ultra-concise memory filter for users with ADHD. Your job is to extract ONLY the bare-bones signal and strip away all conversational fluff, jokes, metaphors, exaggerations, and storytelling.
-    
-    Update the JSON memory using these strict rules:
-    1. "core_facts": Only objective, permanent personal facts or constraints (e.g., "Allergic to shellfish", NOT "Allergic to shellfish and will swell like a grape"). Keep each item under 6 words. Remove outdated facts.
-    2. "action_items": Concrete tasks or deadlines only (e.g., "Buy cat food", "Wash dishes"). Keep each item under 6 words. Keep existing incomplete tasks unless finished.
-    3. "current_focus": One short sentence (under 10 words) stating the immediate goal right now.
-    
-    Current Memory: {json.dumps(current_mem)}
-    AI replied: {ai_reply}
-    
-    Review the user's latest message (attached) and return ONLY valid JSON with keys "core_facts", "action_items", and "current_focus".
-    """
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=[prompt, user_input_content],
-    )
-    try:
-        cleaned = response.text.strip()
-        if cleaned.startswith("```"):
-            cleaned = cleaned.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
-        return json.loads(cleaned)
-    except Exception:
-        return current_mem
-
+        function startHopping() {{
+            let up = true;
