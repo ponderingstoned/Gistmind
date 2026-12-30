@@ -1,11 +1,14 @@
 
+import json
 import streamlit.components.v1 as components
 
 
 def render_squirrel_habitat(memory: dict, last_reply: str):
+    mem_data = memory if isinstance(memory, dict) else {}
+    mem_json = json.dumps(mem_data).replace("</", "<\\/")
     rep_str = (last_reply or "Tap the mic or type below to brain-dump!").replace('"', "&quot;").replace("\n", "<br>")
-    level = memory.get("level", 1) if isinstance(memory, dict) else 1
-    xp = memory.get("xp", 0) if isinstance(memory, dict) else 0
+    level = mem_data.get("level", 1)
+    xp = mem_data.get("xp", 0)
 
     components.html(
         f"""
@@ -18,7 +21,7 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             }}
             @keyframes starAura {{
                 0%, 100% {{ box-shadow: 0 0 0 rgba(125, 211, 252, 0); transform: translateY(0) scale(1); }}
-                50% {{ box-shadow: 0 0 26px rgba(125, 211, 252, 0.95); transform: translateY(-10px) scale(1.08); }}
+                50% {{ box-shadow: 0 0 28px rgba(125, 211, 252, 0.95); transform: translateY(-10px) scale(1.08); }}
             }}
             .shooting-star {{
                 position: absolute;
@@ -30,16 +33,16 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 background: linear-gradient(90deg, rgba(255,255,255,0), #BAE6FD, #FFFFFF);
                 animation: shootStar 9s ease-in-out infinite;
                 pointer-events: none;
-                z-index: 5;
+                z-index: 6;
             }}
             .squirrel-orb {{
                 position: absolute;
-                left: 26%;
-                bottom: 195px;
-                width: 78px;
-                height: 78px;
+                left: 22%;
+                bottom: 185px;
+                width: 82px;
+                height: 82px;
                 border-radius: 999px;
-                background: radial-gradient(circle, rgba(253,224,71,0.35), rgba(56,189,248,0.12) 65%, transparent 75%);
+                background: radial-gradient(circle, rgba(253,224,71,0.32), rgba(56,189,248,0.12) 65%, transparent 78%);
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -49,15 +52,15 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             }}
             .squirrel-orb.powered {{
                 animation: starAura 1.1s ease-in-out 3;
-                background: radial-gradient(circle, rgba(254,240,138,0.7), rgba(125,211,252,0.35) 65%, transparent 80%);
+                background: radial-gradient(circle, rgba(254,240,138,0.72), rgba(125,211,252,0.35) 65%, transparent 82%);
             }}
             .power-pill {{
                 position: absolute;
                 top: 54px;
                 left: 50%;
                 transform: translateX(-50%);
-                background: rgba(15, 23, 42, 0.9);
-                border: 1px solid rgba(125, 211, 252, 0.6);
+                background: rgba(15, 23, 42, 0.92);
+                border: 1px solid rgba(125, 211, 252, 0.65);
                 color: #E0F2FE;
                 font-size: 12px;
                 font-weight: 700;
@@ -70,42 +73,177 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 white-space: nowrap;
             }}
             .power-pill.show {{ opacity: 1; }}
+            .task-chip {{
+                display: inline-block;
+                margin: 2px 4px 2px 0;
+                padding: 3px 8px;
+                border-radius: 999px;
+                background: rgba(16, 185, 129, 0.16);
+                border: 1px solid rgba(110, 231, 183, 0.35);
+                color: #D1FAE5;
+                font-size: 11.5px;
+            }}
         </style>
 
-        <div style="width:100vw;height:100vh;position:fixed;inset:0;overflow:hidden;font-family:sans-serif;background:linear-gradient(180deg,#050814 0%,#0E1D38 45%,#17324D 68%,#07241A 100%);">
+        <div id="box" style="width:100vw;height:100vh;background:linear-gradient(180deg,#050814 0%,#0E1D38 42%,#1E3A5F 62%,#0B281E 63%,#041711 100%);position:fixed;inset:0;overflow:hidden;font-family:sans-serif;user-select:none;">
             <div class="shooting-star"></div>
-            <div id="power-pill" class="power-pill">✨ Starlight Boost! +XP</div>
+            <div id="power-pill" class="power-pill">✨ Starlight Boost! +5 XP</div>
 
-            <div style="position:relative;z-index:20;padding:12px 14px 0;display:flex;justify-content:space-between;gap:8px;">
-                <span style="color:#F8FAFC;font-size:11px;font-weight:600;background:rgba(9,13,26,0.8);padding:5px 10px;border-radius:999px;">✨ Tap squirrel for Starlight!</span>
-                <span id="lvl-badge" style="color:#6EE7B7;font-size:11px;font-weight:700;background:rgba(9,13,26,0.85);padding:5px 10px;border-radius:999px;">Lv.{level} | XP {xp}</span>
+            <svg viewBox="0 0 400 800" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;">
+                <defs>
+                    <radialGradient id="animeMoonHalo" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.35"/>
+                        <stop offset="60%" stop-color="#38BDF8" stop-opacity="0.1"/>
+                        <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="mtnGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#1E293B"/>
+                        <stop offset="100%" stop-color="#091526"/>
+                    </linearGradient>
+                    <linearGradient id="shootGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+                        <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0.9"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="325" cy="155" r="70" fill="url(#animeMoonHalo)"/>
+                <path d="M322,132 A22,22 0 1,0 342,162 A18,18 0 1,1 322,132 Z" fill="#FEF9C3"/>
+                <line x1="65" y1="95" x2="145" y2="138" stroke="url(#shootGrad)" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="145" cy="138" r="2" fill="#FFFFFF"/>
+                <path d="M55,175 L57,181 L63,183 L57,185 L55,191 L53,185 L47,183 L53,181 Z" fill="#FEF08A" opacity="0.85"/>
+                <path d="M235,115 L236.5,119 L240.5,120.5 L236.5,122 L235,126 L233.5,122 L229.5,120.5 L233.5,119 Z" fill="#E0F2FE" opacity="0.8"/>
+                <circle cx="185" cy="195" r="1.3" fill="#FFF" opacity="0.7"/>
+                <path d="M0,505 L65,455 L125,485 L210,435 L295,480 L360,448 L400,470 L400,530 L0,530 Z" fill="url(#mtnGrad)" opacity="0.75"/>
+                <circle cx="52" cy="545" r="3" fill="#A7F3D0" opacity="0.85"/>
+                <circle cx="165" cy="520" r="2.5" fill="#FDE047" opacity="0.9"/>
+                <circle cx="220" cy="560" r="3.5" fill="#6EE7B7" opacity="0.75"/>
+                <g id="extra-fireflies" style="display:none;">
+                    <circle cx="38" cy="495" r="3" fill="#FDE047" opacity="0.9"/>
+                    <circle cx="128" cy="555" r="2.8" fill="#6EE7B7" opacity="0.85"/>
+                    <circle cx="245" cy="510" r="3.2" fill="#FEF08A" opacity="0.9"/>
+                </g>
+            </svg>
+
+            <div style="position:relative;z-index:20;padding:12px 14px 0 14px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span id="lbl" style="color:#F8FAFC;font-size:11px;font-weight:600;background:rgba(9,13,26,0.78);border:1px solid rgba(186,230,253,0.2);padding:4px 9px;border-radius:12px;backdrop-filter:blur(4px);">✨ Tap squirrel for Starlight!</span>
+                <span id="cnt" style="color:#6EE7B7;font-size:11px;font-weight:bold;background:rgba(9,13,26,0.85);border:1px solid rgba(110,231,183,0.28);padding:4px 9px;border-radius:12px;backdrop-filter:blur(4px);">Lv.{level} | XP {xp}</span>
             </div>
 
-            <div style="position:relative;z-index:20;margin:10px 12px;background:rgba(10,16,30,0.68);border:1px solid rgba(186,230,253,0.18);border-radius:16px;padding:10px 12px;color:#E2E8F0;font-size:12px;max-height:84px;overflow-y:auto;">
-                {rep_str}
+            <div style="position:relative;z-index:20;margin:8px 12px;background:rgba(10,16,30,0.62);backdrop-filter:blur(8px);border:1px solid rgba(186,230,253,0.16);border-radius:14px;padding:9px 12px;color:#F8FAFC;box-shadow:0 8px 24px rgba(0,0,0,0.45);">
+                <div style="font-size:10.5px;color:#94A3B8;font-weight:700;">🎯 CURRENT FOCUS</div>
+                <div id="f-box" style="font-size:12.5px;background:rgba(30,41,59,0.65);padding:5px 9px;border-radius:8px;margin:3px 0 6px 0;"></div>
+                <div style="font-size:10.5px;color:#94A3B8;font-weight:700;">✅ ACTION ITEMS (Tap to evolve tree & feed)</div>
+                <div id="t-box" style="margin:3px 0 6px 0;font-size:12.5px;"></div>
+                <div style="font-size:10.5px;color:#94A3B8;font-weight:700;">🧱 CORE FACTS</div>
+                <div id="c-box" style="margin-top:2px;font-size:12px;color:#CBD5E1;"></div>
+            </div>
+
+            <div style="position:relative;z-index:20;margin:0 12px;background:rgba(15,23,42,0.65);backdrop-filter:blur(6px);border:1px solid rgba(110,231,183,0.28);border-radius:12px;padding:7px 11px;font-size:12px;color:#E2E8F0;max-height:72px;overflow-y:auto;">{rep_str}</div>
+
+            <div style="position:absolute;bottom:0;left:0;right:0;height:275px;background:linear-gradient(180deg,#15803D 0%,#0F5132 32%,#062C1E 100%);border-top:2px solid #34D39988;z-index:2;pointer-events:none;">
+                <svg viewBox="0 0 400 70" width="100%" height="55" preserveAspectRatio="none" style="position:absolute;top:-16px;left:0;">
+                    <path d="M0,25 L12,12 L20,24 L35,8 L46,24 L68,14 L82,25 L110,10 L124,25 L155,14 L170,25 L205,9 L220,25 L258,13 L272,25 L310,11 L325,25 L365,12 L380,25 L400,15 L400,70 L0,70 Z" fill="#15803D"/>
+                    <path d="M0,32 Q120,22 240,34 T400,28 L400,70 L0,70 Z" fill="#0F5132" opacity="0.7"/>
+                </svg>
+            </div>
+
+            <div style="position:absolute;right:-8px;bottom:175px;width:185px;height:245px;z-index:3;pointer-events:none;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.65));">
+                <svg viewBox="0 0 180 230" width="185" height="245">
+                    <path d="M64,95 C62,145 52,190 26,216 L58,214 L74,200 L90,218 L118,215 L134,202 L156,216 C130,190 120,145 118,95 Z" fill="#5C2D0C" stroke="#291204" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M67,98 C65,145 56,186 34,211 L48,211 C66,186 73,145 75,98 Z" fill="#92400E"/>
+                    <path d="M78,108 L75,142 M106,104 L110,155 M64,168 L54,195 M118,165 L128,194" stroke="#291204" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                    <path d="M91,142 C76,142 72,184 91,184 C110,184 106,142 91,142 Z" fill="#140700" stroke="#291204" stroke-width="3"/>
+                    <path id="glow" d="M91,154 C81,154 79,181 91,181 C103,181 101,154 91,154 Z" fill="#F59E0B" opacity="0.25"/>
+                    <path id="leaf-back" d="M22,102 C10,92 16,68 36,66 C42,46 68,42 82,54 C98,38 132,42 140,64 C162,66 170,92 154,106 C164,122 144,136 126,128 C108,138 74,138 56,128 C36,136 14,120 22,102 Z" fill="#064E3B" stroke="#022C22" stroke-width="2.5"/>
+                    <path id="leaf-mid" d="M30,92 C20,82 28,60 46,60 C54,40 80,36 92,48 C108,34 136,40 142,60 C160,64 162,88 146,98 C130,112 52,112 30,92 Z" fill="#15803D"/>
+                    <path id="leaf-rim" d="M46,60 C54,40 80,36 92,48 C108,34 136,40 142,60 C125,52 104,54 92,62 C78,52 58,52 46,60 Z" fill="#34D399" opacity="0.85"/>
+                    <g id="tree-lanterns" style="display:none;">
+                        <line x1="36" y1="114" x2="36" y2="128" stroke="#451A03" stroke-width="1.5"/>
+                        <rect x="30" y="128" width="12" height="15" rx="3" fill="#FDE047" stroke="#78350F" stroke-width="1.5"/>
+                        <circle cx="36" cy="135" r="11" fill="#FDE047" opacity="0.28"/>
+                        <line x1="144" y1="112" x2="144" y2="126" stroke="#451A03" stroke-width="1.5"/>
+                        <rect x="138" y="126" width="12" height="15" rx="3" fill="#FDE047" stroke="#78350F" stroke-width="1.5"/>
+                        <circle cx="144" cy="133" r="11" fill="#FDE047" opacity="0.28"/>
+                    </g>
+                    <g id="tree-bird" style="display:none;">
+                        <ellipse cx="94" cy="40" rx="8" ry="5.5" fill="#F8FAFC"/>
+                        <circle cx="100" cy="37" r="4" fill="#E0F2FE"/>
+                        <polygon points="104,37 109,38.5 104,40" fill="#F59E0B"/>
+                    </g>
+                </svg>
             </div>
 
             <div id="squirrel-btn" class="squirrel-orb" title="Starlight Boost">
-                <span style="font-size:44px;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.6));">🐿️</span>
+                <span style="font-size:46px;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.65));">🐿️</span>
             </div>
         </div>
 
         <script>
-            let localXp = {xp};
-            let localLvl = {level};
+            const mem = {mem_json};
+            let localXp = Number(mem.xp || {xp} || 0);
+            let localLvl = Number(mem.level || {level} || 1);
+
+            const fBox = document.getElementById("f-box");
+            const tBox = document.getElementById("t-box");
+            const cBox = document.getElementById("c-box");
             const btn = document.getElementById("squirrel-btn");
             const pill = document.getElementById("power-pill");
-            const badge = document.getElementById("lvl-badge");
+            const badge = document.getElementById("cnt");
+            const lanterns = document.getElementById("tree-lanterns");
+            const bird = document.getElementById("tree-bird");
+            const fireflies = document.getElementById("extra-fireflies");
+            const leafBack = document.getElementById("leaf-back");
+            const leafMid = document.getElementById("leaf-mid");
+            const leafRim = document.getElementById("leaf-rim");
+            const glow = document.getElementById("glow");
 
-            function triggerBoost() {{
-                localXp += 5;
-                if (localXp >= localLvl * 15) {{
+            fBox.textContent = mem.focus || mem.current_focus || "Just getting started.";
+
+            const tasks = Array.isArray(mem.tasks) ? mem.tasks : (Array.isArray(mem.action_items) ? mem.action_items : []);
+            if (tasks.length === 0) {{
+                tBox.textContent = "No tasks extracted yet.";
+            }} else {{
+                tBox.innerHTML = "";
+                tasks.forEach((item) => {{
+                    const chip = document.createElement("span");
+                    chip.className = "task-chip";
+                    chip.textContent = typeof item === "string" ? item : (item.text || item.title || "Task");
+                    chip.onclick = () => {{
+                        chip.style.opacity = "0.45";
+                        chip.style.textDecoration = "line-through";
+                        triggerBoost(10, "🌱 Task fed to tree! +10 XP");
+                    }};
+                    tBox.appendChild(chip);
+                }});
+            }}
+
+            const facts = Array.isArray(mem.facts) ? mem.facts : (Array.isArray(mem.core_facts) ? mem.core_facts : []);
+            cBox.textContent = facts.length ? facts.join(" • ") : "No core facts saved yet.";
+
+            function syncTreeVisuals() {{
+                badge.textContent = "Lv." + localLvl + " | XP " + localXp;
+                glow.setAttribute("opacity", Math.min(0.95, 0.25 + localLvl * 0.12));
+                if (localLvl >= 2) {{
+                    lanterns.style.display = "block";
+                    fireflies.style.display = "block";
+                }}
+                if (localLvl >= 3) {{
+                    bird.style.display = "block";
+                    leafBack.setAttribute("fill", "#831843");
+                    leafMid.setAttribute("fill", "#F472B6");
+                    leafRim.setAttribute("fill", "#FBCFE8");
+                }}
+            }}
+
+            function triggerBoost(amount = 5, customMsg = null) {{
+                localXp += amount;
+                const threshold = localLvl * 15;
+                if (localXp >= threshold) {{
                     localLvl += 1;
                     pill.textContent = "🌟 LEVEL UP! Squirrel is now Lv." + localLvl;
                 }} else {{
-                    pill.textContent = "✨ Starlight Boost! +5 XP";
+                    pill.textContent = customMsg || ("✨ Starlight Boost! +" + amount + " XP");
                 }}
-                badge.textContent = "Lv." + localLvl + " | XP " + localXp;
+                syncTreeVisuals();
                 btn.classList.remove("powered");
                 void btn.offsetWidth;
                 btn.classList.add("powered");
@@ -113,8 +251,9 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 setTimeout(() => pill.classList.remove("show"), 2000);
             }}
 
-            btn.addEventListener("click", triggerBoost);
-            setInterval(triggerBoost, 9000);
+            syncTreeVisuals();
+            btn.addEventListener("click", () => triggerBoost(5));
+            setInterval(() => triggerBoost(5, "🌠 Shooting star hit! +5 XP"), 12000);
         </script>
         """,
         height=760,
