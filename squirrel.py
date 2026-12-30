@@ -23,6 +23,15 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 0%, 100% {{ box-shadow: 0 0 0 rgba(125, 211, 252, 0); transform: translateY(0) scale(1); }}
                 50% {{ box-shadow: 0 0 28px rgba(125, 211, 252, 0.95); transform: translateY(-10px) scale(1.08); }}
             }}
+            @keyframes idleHop {{
+                0%, 100% {{ transform: translateY(0) scaleY(1); }}
+                50% {{ transform: translateY(-5px) scaleY(1.04); }}
+            }}
+            @keyframes nutPop {{
+                0% {{ transform: translate(-50%, 0) scale(0.4); opacity: 0; }}
+                25% {{ transform: translate(-50%, -28px) scale(1.2); opacity: 1; }}
+                100% {{ transform: translate(-50%, -72px) scale(0.9); opacity: 0; }}
+            }}
             .shooting-star {{
                 position: absolute;
                 top: 85px;
@@ -48,15 +57,36 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 justify-content: center;
                 cursor: pointer;
                 z-index: 15;
-                transition: transform 0.2s ease;
+                animation: idleHop 2.1s ease-in-out infinite;
+                transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+            }}
+            .squirrel-orb.facing-left span {{
+                transform: scaleX(-1);
             }}
             .squirrel-orb.powered {{
                 animation: starAura 1.1s ease-in-out 3;
                 background: radial-gradient(circle, rgba(254,240,138,0.72), rgba(125,211,252,0.35) 65%, transparent 82%);
             }}
+            .acorn-drop {{
+                position: absolute;
+                bottom: 176px;
+                left: 55%;
+                font-size: 22px;
+                z-index: 12;
+                pointer-events: none;
+                filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
+                transition: transform 0.25s ease, opacity 0.25s ease;
+            }}
+            .acorn-pop {{
+                position: absolute;
+                font-size: 20px;
+                z-index: 26;
+                pointer-events: none;
+                animation: nutPop 1.05s ease-out forwards;
+            }}
             .power-pill {{
                 position: absolute;
-                top: 54px;
+                top: 112px;
                 left: 50%;
                 transform: translateX(-50%);
                 background: rgba(15, 23, 42, 0.92);
@@ -127,7 +157,7 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             </svg>
 
             <div style="position:relative;z-index:20;padding:12px 14px 0 14px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <span id="lbl" class="hud-text" style="color:#F8FAFC;font-size:11.5px;font-weight:700;">✨ Tap squirrel for Starlight!</span>
+                <span id="lbl" class="hud-text" style="color:#F8FAFC;font-size:11.5px;font-weight:700;">✨ Tap squirrel to forage!</span>
                 <span id="cnt" class="hud-text" style="color:#6EE7B7;font-size:11.5px;font-weight:800;">Lv.{level} | XP {xp}</span>
             </div>
 
@@ -175,12 +205,14 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 </svg>
             </div>
 
+            <div id="acorn-target" class="acorn-drop" style="opacity:0;">🌰</div>
             <div id="squirrel-btn" class="squirrel-orb" title="Starlight Boost">
                 <span style="font-size:46px;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.65));">🐿️</span>
             </div>
         </div>
 
         <script>
+            const box = document.getElementById("box");
             const mem = {mem_json};
             let localXp = Number(mem.xp || {xp} || 0);
             let localLvl = Number(mem.level || {level} || 1);
@@ -189,6 +221,7 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             const tBox = document.getElementById("t-box");
             const cBox = document.getElementById("c-box");
             const btn = document.getElementById("squirrel-btn");
+            const acorn = document.getElementById("acorn-target");
             const pill = document.getElementById("power-pill");
             const badge = document.getElementById("cnt");
             const lanterns = document.getElementById("tree-lanterns");
@@ -237,12 +270,57 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
                 }}
             }}
 
+            function spawnNutPop(xPct, bottomPx, symbol = "🌰") {{
+                const pop = document.createElement("div");
+                pop.className = "acorn-pop";
+                pop.textContent = symbol;
+                pop.style.left = xPct + "%";
+                pop.style.bottom = (bottomPx + 45) + "px";
+                box.appendChild(pop);
+                setTimeout(() => pop.remove(), 1100);
+            }}
+
+            let currentLeft = 22;
+            let currentBottom = 185;
+            let busyForaging = false;
+
+            function forageForNut(amount = 5, customMsg = null) {{
+                if (busyForaging) return;
+                busyForaging = true;
+
+                const targetLeft = Math.floor(14 + Math.random() * 52);
+                const targetBottom = Math.floor(160 + Math.random() * 68);
+
+                acorn.style.left = (targetLeft + 6) + "%";
+                acorn.style.bottom = (targetBottom - 8) + "px";
+                acorn.style.opacity = "1";
+
+                if (targetLeft < currentLeft) {{
+                    btn.classList.add("facing-left");
+                }} else {{
+                    btn.classList.remove("facing-left");
+                }}
+
+                btn.style.left = targetLeft + "%";
+                btn.style.bottom = targetBottom + "px";
+                currentLeft = targetLeft;
+                currentBottom = targetBottom;
+
+                setTimeout(() => {{
+                    acorn.style.opacity = "0";
+                    spawnNutPop(targetLeft + 4, targetBottom, "🌰");
+                    triggerBoost(amount, customMsg || ("🌰 Found a nut! +" + amount + " XP"));
+                    busyForaging = false;
+                }}, 780);
+            }}
+
             function triggerBoost(amount = 5, customMsg = null) {{
                 localXp += amount;
                 const threshold = localLvl * 15;
                 if (localXp >= threshold) {{
                     localLvl += 1;
                     pill.textContent = "🌟 LEVEL UP! Squirrel is now Lv." + localLvl;
+                    spawnNutPop(currentLeft + 4, currentBottom, "✨");
                 }} else {{
                     pill.textContent = customMsg || ("✨ Starlight Boost! +" + amount + " XP");
                 }}
@@ -255,8 +333,8 @@ def render_squirrel_habitat(memory: dict, last_reply: str):
             }}
 
             syncTreeVisuals();
-            btn.addEventListener("click", () => triggerBoost(5));
-            setInterval(() => triggerBoost(5, "🌠 Shooting star hit! +5 XP"), 12000);
+            btn.addEventListener("click", () => forageForNut(5));
+            setInterval(() => forageForNut(5, "🌠 Shooting star nut! +5 XP"), 11000);
         </script>
         """,
         height=760,
