@@ -11,11 +11,14 @@ st.markdown("""
     <style>
     .block-container { padding: 0 !important; max-width: 100% !important; }
     iframe { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; border: none !important; z-index: 1 !important; }
-    [data-testid="stAudioInput"] { position: fixed !important; bottom: 106px !important; left: 10px !important; right: 10px !important; z-index: 50 !important; background: rgba(15,23,42,0.78) !important; backdrop-filter: blur(6px); border-radius: 12px !important; padding: 4px 8px !important; }
-    [data-testid="stBottom"], [data-testid="stBottom"] > div { background: transparent !important; z-index: 50 !important; }
+    [data-testid="stAudioInput"] { position: fixed !important; bottom: 10px !important; left: 8px !important; width: 148px !important; z-index: 60 !important; background: rgba(15,23,42,0.85) !important; backdrop-filter: blur(6px); border-radius: 14px !important; padding: 2px 6px !important; transform: scale(0.88); transform-origin: bottom left; }
+    [data-testid="stAudioInput"] label { display: none !important; }
+    [data-testid="stBottom"] { left: 144px !important; right: 4px !important; bottom: 0 !important; background: transparent !important; z-index: 50 !important; }
+    [data-testid="stBottom"] > div { background: transparent !important; padding: 8px 6px !important; }
     header[data-testid="stHeader"], #MainMenu, footer { visibility: hidden; height: 0; }
     </style>
 """, unsafe_allow_html=True)
+
 
 
 if "memory" not in st.session_state:
