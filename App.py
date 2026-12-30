@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import json
 from google import genai
 from google.genai import types
@@ -79,6 +80,64 @@ with st.expander(f"📌 Live Brain Vault ({task_count} active tasks)", expanded=
             st.markdown(f"• {fact}")
     else:
         st.caption("No core facts saved yet.")
+
+    # --- ZERO-LAG SQUIRREL FIDGET TOY ---
+    components.html("""
+    <div id="fidget-box" onclick="tapSquirrel()" style="
+        background: #0F172A;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        font-family: sans-serif;
+        margin-top: 4px;
+    ">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <span id="squirrel" style="font-size: 30px; display: inline-block; transition: transform 0.12s ease;">🐿️</span>
+            <div>
+                <div id="msg" style="color: #F8FAFC; font-size: 13px; font-weight: 600;">Tap me while you think!</div>
+                <div style="color: #94A3B8; font-size: 11px;">ADHD Fidget Buddy</div>
+            </div>
+        </div>
+        <div style="background: #1E293B; color: #4ADE80; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold;">
+            🌰 <span id="count">0</span>
+        </div>
+    </div>
+
+    <script>
+        let taps = 0;
+        let flip = 1;
+        const quips = [
+            "Ooh, shiny focus! ✨",
+            "Breathe in, breathe out 🌿",
+            "Collecting acorns... 🌰",
+            "You're doing great! 💪",
+            "Brain zoomies! 💨",
+            "Pick just ONE tiny step 🎯",
+            "Squirrel energy channeled! ⚡"
+        ];
+        function tapSquirrel() {
+            taps++;
+            flip *= -1;
+            const sq = document.getElementById("squirrel");
+            const cnt = document.getElementById("count");
+            const msg = document.getElementById("msg");
+            cnt.innerText = taps;
+            sq.style.transform = `translateY(-8px) scaleX(${flip}) rotate(${flip * 12}deg)`;
+            setTimeout(() => {
+                sq.style.transform = `translateY(0px) scaleX(${flip}) rotate(0deg)`;
+            }, 130);
+            if (taps % 5 === 0) {
+                msg.innerText = quips[Math.floor(Math.random() * quips.length)];
+            }
+        }
+    </script>
+    """, height=76)
 
 def update_adhd_gist(client, current_mem, user_input_content, ai_reply):
     prompt = f"""
